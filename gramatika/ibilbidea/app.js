@@ -89,14 +89,14 @@
     return state.units.filter(u => u.available && !!own(u.entry_code).read_at).length;
   }
   function renderSummary() {
-    const produced=state.units.filter(u=>u.pilot_active&&!!own(u.entry_code).transferred_at).length;
-    const reviewed=state.units.filter(u=>u.pilot_active&&!!own(u.entry_code).reviewed_again_at).length;
+    const produced=state.units.filter(u=>u.available&&u.pilot_active&&!!own(u.entry_code).transferred_at).length;
+    const reviewed=state.units.filter(u=>u.available&&u.pilot_active&&!!own(u.entry_code).reviewed_again_at).length;
     $('pathProgressText').textContent=hasAccount()
       ? completeCount()+'/'+availableUnitCount()+' gai erabilgarri irakurrita · '+produced+'/'+guidedCount()+' ekoizpen gordeta · '+reviewed+'/'+guidedCount()+' gerora berrikusita · '+diagnosticCount()+'/'+state.diagnostics.size+' diagnostiko'
       : completeCount()+'/'+availableUnitCount()+' gai erabilgarri saio honetan · '+produced+'/'+guidedCount()+' jarduera probatuta · '+diagnosticCount()+'/'+state.diagnostics.size+' diagnostiko · ez da hodeian gordetzen.';
-    $('pathProgressBar').style.width=(completeCount()/Math.max(1,state.units.length)*100).toFixed(1)+'%';
+    $('pathProgressBar').style.width=(completeCount()/Math.max(1,availableUnitCount())*100).toFixed(1)+'%';
     $('pathProgressTrack')?.setAttribute('aria-valuenow',String(completeCount()));
-    $('pathProgressTrack')?.setAttribute('aria-valuemax',String(state.units.length));
+    $('pathProgressTrack')?.setAttribute('aria-valuemax',String(availableUnitCount()));
     const next=state.units.find(u=>u.available&&u.pilot_active&&own(u.entry_code).transferred_at
         && !own(u.entry_code).reviewed_again_at
         && Date.now()-new Date(own(u.entry_code).transferred_at).getTime()>=72*60*60*1000)
@@ -829,7 +829,7 @@
         const transferred=ownRows.filter(d=>d.transferred_at).length;
         const item=el('div',null,'b2-student-row');
         const counted=diagAttempts.filter(a=>a.user_id===s.id&&state.diagnostics.has(a.entry_code)).length;
-        item.append(el('strong',s.name||'Ikaslea'),el('span',started+'/'+state.units.length+' gai irakurrita · '+transferred+'/'+guidedCount()+' ekoizpen gordeta · '+counted+'/'+state.diagnostics.size+' diagnostiko'));
+        item.append(el('strong',s.name||'Ikaslea'),el('span',started+'/'+availableUnitCount()+' gai erabilgarri irakurrita · '+transferred+'/'+guidedCount()+' ekoizpen gordeta · '+counted+'/'+state.diagnostics.size+' diagnostiko'));
         const inspect=button('Ikusi ekoizpenak eta eman orientabidea',()=>{
           if(item.querySelector('.b2-teacher-student-detail')){
             item.querySelector('.b2-teacher-student-detail').remove();return;

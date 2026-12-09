@@ -24,7 +24,9 @@ test('Ikasgaiak eta galderak Supabasetik kargatzen dira', () => {
   assert.match(app,/smx_grammar_b2_lesson_designs/);
   assert.match(app,/smx_grammar_b2_practice_items/);
   assert.match(app,/public_editorial_grammar_entries/);
-  assert.match(app,/state\.units=units\.map\(u=>\(\{\.\.\.u,pilot_active:designs/);
+  assert.match(app,/state\.units=units\.map\(u=>\{/);
+  assert.match(app,/available,pilot_active:available&&designs\.some/);
+  assert.match(app,/Edukiaren berrikuspena amaitu arte ez dago erabilgarri/);
   assert.doesNotMatch(app,/designs\.length!==5|items\.length!==20/);
 });
 

@@ -1,5 +1,5 @@
 /* SUSTRAI PWA service worker */
-const CACHE_VERSION = 'sustrai-pwa-v67-crossword-word';
+const CACHE_VERSION = 'sustrai-pwa-v68-b2-consolidation';
 const SHELL = [
   '/',
   '/index.html',

@@ -82,26 +82,27 @@
       ? 'Jatorrizko fitxa ibilbidea sortzean onartuta zegoen; ikasgai gidatuaren osagarriak pilotuko materiala dira.'
       : 'Jatorrizko fitxa berrikuspen akademiko independentea egin gabe dago. Ikasgai gidatua pilotuko materiala da.';
   }
-  function guidedCount() { return state.units.filter(u=>u.pilot_active).length; }
+  function availableUnitCount() { return state.units.filter(u=>u.available).length; }
+  function guidedCount() { return state.units.filter(u=>u.available && u.pilot_active).length; }
   function diagnosticCount() { return [...state.diagnosticAttempts.values()].filter(a=>state.diagnostics.has(a.entry_code)).length; }
   function completeCount() {
-    return state.units.filter(u => !!own(u.entry_code).read_at).length;
+    return state.units.filter(u => u.available && !!own(u.entry_code).read_at).length;
   }
   function renderSummary() {
     const produced=state.units.filter(u=>u.pilot_active&&!!own(u.entry_code).transferred_at).length;
     const reviewed=state.units.filter(u=>u.pilot_active&&!!own(u.entry_code).reviewed_again_at).length;
     $('pathProgressText').textContent=hasAccount()
-      ? completeCount()+'/'+state.units.length+' gai irakurrita · '+produced+'/'+guidedCount()+' ekoizpen gordeta · '+reviewed+'/'+guidedCount()+' gerora berrikusita · '+diagnosticCount()+'/'+state.diagnostics.size+' diagnostiko'
-      : completeCount()+'/'+state.units.length+' gai saio honetan · '+produced+'/'+guidedCount()+' jarduera probatuta · '+diagnosticCount()+'/'+state.diagnostics.size+' diagnostiko · ez da hodeian gordetzen.';
+      ? completeCount()+'/'+availableUnitCount()+' gai erabilgarri irakurrita · '+produced+'/'+guidedCount()+' ekoizpen gordeta · '+reviewed+'/'+guidedCount()+' gerora berrikusita · '+diagnosticCount()+'/'+state.diagnostics.size+' diagnostiko'
+      : completeCount()+'/'+availableUnitCount()+' gai erabilgarri saio honetan · '+produced+'/'+guidedCount()+' jarduera probatuta · '+diagnosticCount()+'/'+state.diagnostics.size+' diagnostiko · ez da hodeian gordetzen.';
     $('pathProgressBar').style.width=(completeCount()/Math.max(1,state.units.length)*100).toFixed(1)+'%';
     $('pathProgressTrack')?.setAttribute('aria-valuenow',String(completeCount()));
     $('pathProgressTrack')?.setAttribute('aria-valuemax',String(state.units.length));
-    const next=state.units.find(u=>u.pilot_active&&own(u.entry_code).transferred_at
+    const next=state.units.find(u=>u.available&&u.pilot_active&&own(u.entry_code).transferred_at
         && !own(u.entry_code).reviewed_again_at
         && Date.now()-new Date(own(u.entry_code).transferred_at).getTime()>=72*60*60*1000)
-      || state.units.find(u=>u.pilot_active&&!own(u.entry_code).transferred_at)
-      || state.units.find(u=>!own(u.entry_code).read_at)
-      || state.units[0];
+      || state.units.find(u=>u.available&&u.pilot_active&&!own(u.entry_code).transferred_at)
+      || state.units.find(u=>u.available&&!own(u.entry_code).read_at)
+      || state.units.find(u=>u.available);
     if(next){
       const topic=state.entries.get(next.entry_code);
       $('pathNextTitle').textContent=topic?.title_eu||'Hurrengo ikasgaia';
@@ -118,24 +119,30 @@
     list.replaceChildren();
     for (const module of state.modules) {
       const topics = state.units.filter(u => u.module_no === module.module_no);
-      const completed = topics.filter(u => !!own(u.entry_code).read_at).length;
+      const availableTopics = topics.filter(u => u.available);
+      const completed = availableTopics.filter(u => !!own(u.entry_code).read_at).length;
+      const unavailable = topics.length - availableTopics.length;
       const detail = el('details', null, 'b2-module');
       if (module.module_no === 1 || topics.some(u => u.entry_code === state.selected)) detail.open = true;
       const summary = el('summary');
       const heading = el('span', null, 'b2-module-heading');
       heading.append(el('span', String(module.module_no).padStart(2, '0'), 'b2-number'), el('strong', module.title_eu));
-      summary.append(heading, el('small', completed + '/' + topics.length + ' irakurrita'));
+      summary.append(heading, el('small', completed + '/' + availableTopics.length + ' erabilgarri irakurrita' + (unavailable ? ' · ' + unavailable + ' berrikuspenean' : '')));
       detail.append(summary, el('p', module.summary_eu, 'b2-module-intro'));
       const ol = el('ol', null, 'b2-unit-list');
       for (const u of topics) {
         const e = state.entries.get(u.entry_code);
         const li = el('li');
+        const available = !!e;
         const b = button(e?.title_eu || u.entry_code, () => openUnit(u.entry_code), 'b2-topic');
+        b.disabled = !available;
+        b.setAttribute('aria-disabled', String(!available));
+        if (!available) b.classList.add('is-unavailable');
         if (state.selected === u.entry_code) b.classList.add('is-active');
         b.setAttribute('aria-current', state.selected === u.entry_code ? 'step' : 'false');
         const desc = el('span', null, 'b2-topic-meta');
         const status = own(u.entry_code);
-        desc.append(el('span',status.reviewed_again_at?'Gerora berrikusia':status.transferred_at?'Ekoizpena gordeta':status.practiced_at?'Praktikatua':status.read_at?'Irakurrita':'Hasteko'));
+        desc.append(el('span',!available?'Edukiaren berrikuspena amaitu arte ez dago erabilgarri':status.reviewed_again_at?'Gerora berrikusia':status.transferred_at?'Ekoizpena gordeta':status.practiced_at?'Praktikatua':status.read_at?'Irakurrita':'Hasteko'));
         if (u.pilot_active) desc.append(el('span', state.diagnostics.has(u.entry_code) ? (state.diagnosticAttempts.has(u.entry_code)?'Diagnostikoa eginda · ikasgai gidatua':'Diagnostikoa · ikasgai gidatua') : '4 urratseko ikasgaia'));
         b.append(desc);
         li.append(b);
@@ -606,7 +613,7 @@
     }
   }
   function openUnit(code, scroll = true) {
-    if (!state.entries.has(code)) {say('Gaia ezin izan da aurkitu.', true); return;}
+    if (!state.entries.has(code)) {say('Gai hau berrikuspen akademikoan dago eta oraindik ez dago ikaslearentzat eskuragarri. Gainerako B2 ibilbidea erabil dezakezu.', true); return;}
     state.selected = code;
     const progress = own(code);
     state.step = state.diagnostics.has(code) && !state.diagnosticAttempts.has(code) && !progress.read_at ? -1 : !progress.read_at ? 0 : !progress.contrasted_at ? 1 : !progress.practiced_at ? 2 : 3;
@@ -955,11 +962,17 @@
         state.client.from('smx_grammar_b2_diagnostic_prompts').select('*').limit(120).then(check)
       ]);
       if(mods.length<7 || mods.length>12 || units.length<31 || units.length>MAX_PATH_UNITS)throw new Error('Ibilbidearen egitura osatu gabe dago');
-      state.modules=mods;state.units=units.map(u=>({...u,pilot_active:designs.some(d=>d.entry_code===u.entry_code)}));
+      state.modules=mods;
       state.diagnostics=new Map(diagnostics.map(d=>[d.entry_code,d]));
       state.entries=new Map(entries.map(e=>[e.code,e]));
+      state.units=units.map(u=>{
+        const available=state.entries.has(u.entry_code);
+        return {...u,available,pilot_active:available&&designs.some(d=>d.entry_code===u.entry_code)};
+      });
+      if(designs.some(d=>!units.some(u=>u.entry_code===d.entry_code)))throw new Error('Ikasgai gidatu bat ez dago ibilbideko unitateekin lotuta.');
       const activeCount=state.units.filter(u=>u.pilot_active).length;
-      if(activeCount!==designs.length)throw new Error('Ikasgaien eta gramatika-ibilbidearen kodeak ez datoz bat.');
+      const availableDesignCount=designs.filter(d=>state.entries.has(d.entry_code)).length;
+      if(activeCount!==availableDesignCount)throw new Error('Ikasgai erabilgarrien eta diseinuen arteko lotura ez dator bat.');
       if(!designs.length||items.length!==designs.length*ITEMS_PER_LESSON)throw new Error('Ikasgai eta praktiken kopuruak ez datoz bat.');
       if(diagnostics.some(d=>!designs.some(l=>l.entry_code===d.entry_code)))throw new Error('Diagnostikoa ikasgaiarekin lotu gabe dago.');
       designs.forEach(d=>LESSONS.set(d.entry_code,d));
@@ -972,7 +985,7 @@
           skill:({identifikatu:'Identifikatu',arrazoitu:'Arrazoitu',aplikatu:'Aplikatu',kontrastatu:'Kontrastatu'})[it.item_skill]||'Praktika'
         })),transfer:d.transfer_task_eu};
       }
-      if(units.some(u=>!state.entries.has(u.entry_code)))throw new Error('Gramatika-fitxa bat ezin da irakurri');
+      if(!state.units.some(u=>u.available))throw new Error('Ez dago B2ko gramatika-fitxa erabilgarririk');
       if(hasAccount()){
         const data=check(await state.client.from('smx_grammar_b2_progress')
           .select('*').eq('user_id',state.user.id).limit(100));
@@ -984,13 +997,17 @@
       renderPath();
       await Promise.all([loadStudent(),loadTeacher()]);
       const target=new URLSearchParams(location.search).get('gaia');
+      const firstAvailable=state.units.find(u=>u.available);
       if(target && state.entries.has(target))openUnit(target,false);
-      else openUnit(state.units[0].entry_code,false);
+      else openUnit(firstAvailable.entry_code,false);
       const stat=$('pathGuidedCount');if(stat)stat.textContent=guidedCount()+' ikasgai gidatu';
-      const total=$('pathTotalTopics');if(total)total.textContent=state.units.length+' gai';
+      const total=$('pathTotalTopics');if(total)total.textContent=availableUnitCount()+'/'+state.units.length+' gai erabilgarri';
       const moduleCount=$('pathModuleCount');if(moduleCount)moduleCount.textContent=state.modules.length+' modulu';
       const title=$('pathModulesTitle');if(title)title.textContent=state.modules.length+' moduluak';
-      say('');
+      const unavailableCount=state.units.filter(u=>!u.available).length;
+      say(unavailableCount
+        ? unavailableCount+' gai berrikuspen akademikoan daude eta ez daude oraindik erabilgarri; gainerako B2 ibilbidea erabil dezakezu.'
+        : '');
     }catch(err){
       console.warn('SUSTRAI B2 path startup',err?.code||err?.message||'network');
       say('Ezin izan da B2ko ibilbidea kargatu. Saiatu berriro beheko botoiarekin.',true);

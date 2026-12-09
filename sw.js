@@ -1,5 +1,5 @@
 /* SUSTRAI PWA service worker */
-const CACHE_VERSION = 'sustrai-pwa-v68-b2-consolidation';
+const CACHE_VERSION = 'sustrai-pwa-v69-auth-01';
 const SHELL = [
   '/',
   '/index.html',

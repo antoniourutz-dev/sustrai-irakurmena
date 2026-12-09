@@ -168,7 +168,10 @@
    try{
      let result;
      if(dialogMode==='login')result=await state.client.auth.signInWithPassword({email,password});
-     else if(dialogMode==='signup')result=await state.client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/'}});
+     else if(dialogMode==='signup'){
+       if(email.endsWith('@sustrai.app')){out.textContent='Sustrai kontuak administratzaileak sortzen ditu. Eskatu kontua edo hasi saioa.';return}
+       result=await state.client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/'}});
+     }
      else if(dialogMode==='reset')result=await state.client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});
      else result=await state.client.auth.updateUser({password});
     if(result.error)throw result.error;

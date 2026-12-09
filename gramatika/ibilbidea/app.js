@@ -1001,7 +1001,7 @@
       if(target && state.entries.has(target))openUnit(target,false);
       else openUnit(firstAvailable.entry_code,false);
       const stat=$('pathGuidedCount');if(stat)stat.textContent=guidedCount()+' ikasgai gidatu';
-      const total=$('pathTotalTopics');if(total)total.textContent=availableUnitCount()+'/'+state.units.length+' gai erabilgarri';
+      const total=$('pathTotalTopics');if(total)total.textContent=state.units.filter(u=>u.available).length+'/'+state.units.length+' gai erabilgarri';
       const moduleCount=$('pathModuleCount');if(moduleCount)moduleCount.textContent=state.modules.length+' modulu';
       const title=$('pathModulesTitle');if(title)title.textContent=state.modules.length+' moduluak';
       const unavailableCount=state.units.filter(u=>!u.available).length;

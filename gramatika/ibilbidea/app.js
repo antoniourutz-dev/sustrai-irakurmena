@@ -609,7 +609,8 @@
     }
     if(own(code).transferred_at){
       const index=state.units.findIndex(u=>u.entry_code===code);
-      if(state.units[index+1])row(body,button('Hurrengo gaia',()=>openUnit(state.units[index+1].entry_code)));
+      const next=state.units.slice(index+1).find(u=>u.available);
+      if(next)row(body,button('Hurrengo gaia',()=>openUnit(next.entry_code)));
     }
   }
   function openUnit(code, scroll = true) {
@@ -689,8 +690,14 @@
         const mod = state.modules.find(m=>m.module_no===a.module_no);
         const label=topic ? state.entries.get(topic.entry_code)?.title_eu || topic.entry_code : mod?.title_eu || 'Gaia';
         const group=state.myGroups.find(g=>g.id===a.group_id);
-        const b=button(label,()=>openUnit(topic?.entry_code||state.units.find(u=>u.module_no===a.module_no)?.entry_code),'b2-assignment-link');
+        const destination=a.entry_code
+          ? (topic?.available ? topic : null)
+          : state.units.find(u=>u.module_no===a.module_no&&u.available);
+        const b=button(label,()=>{if(destination)openUnit(destination.entry_code);},'b2-assignment-link');
+        b.disabled=!destination;
+        b.setAttribute('aria-disabled',String(!destination));
         li.append(b);
+        if(!destination)addP(li,'Gai hau ez dago une honetan erabilgarri.','b2-small');
         addP(li,(group?.name||'Taldea')+(a.due_at?' · Epea: '+new Date(a.due_at).toLocaleDateString('eu-ES'):'')+(a.note_eu?' · '+a.note_eu:''),'b2-small');
         ul.append(li);
       });
@@ -764,11 +771,11 @@
     const form=el('form',null,'b2-teacher-form');
     const label1=el('label','Esleitu modulu edo gai bat');label1.htmlFor='pathAssignTarget';
     const target=el('select');target.id='pathAssignTarget';
-    state.modules.forEach(m=>{
+    state.modules.filter(m=>state.units.some(u=>u.module_no===m.module_no&&u.available)).forEach(m=>{
       const opt=el('option','Modulua '+m.module_no+': '+m.title_eu);
       opt.value='m:'+m.module_no;target.append(opt);
     });
-    state.units.forEach(u=>{
+    state.units.filter(u=>u.available).forEach(u=>{
       const topic=state.entries.get(u.entry_code);
       const opt=el('option','Gaia '+u.global_order+': '+(topic?.title_eu || u.entry_code));
       opt.value='u:'+u.entry_code;target.append(opt);
@@ -824,9 +831,9 @@
           .in('user_id',students.map(s=>s.id)).limit(1000).then(check)
       ]);
       students.forEach(s=>{
-        const ownRows=data.filter(d=>d.user_id===s.id);
+        const ownRows=data.filter(d=>d.user_id===s.id&&state.units.some(u=>u.entry_code===d.entry_code&&u.available));
         const started=ownRows.filter(d=>d.read_at).length;
-        const transferred=ownRows.filter(d=>d.transferred_at).length;
+        const transferred=ownRows.filter(d=>d.transferred_at&&state.units.some(u=>u.entry_code===d.entry_code&&u.pilot_active)).length;
         const item=el('div',null,'b2-student-row');
         const counted=diagAttempts.filter(a=>a.user_id===s.id&&state.diagnostics.has(a.entry_code)).length;
         item.append(el('strong',s.name||'Ikaslea'),el('span',started+'/'+availableUnitCount()+' gai erabilgarri irakurrita · '+transferred+'/'+guidedCount()+' ekoizpen gordeta · '+counted+'/'+state.diagnostics.size+' diagnostiko'));
@@ -963,8 +970,8 @@
       ]);
       if(mods.length<7 || mods.length>12 || units.length<31 || units.length>MAX_PATH_UNITS)throw new Error('Ibilbidearen egitura osatu gabe dago');
       state.modules=mods;
-      state.diagnostics=new Map(diagnostics.map(d=>[d.entry_code,d]));
       state.entries=new Map(entries.map(e=>[e.code,e]));
+      state.diagnostics=new Map(diagnostics.filter(d=>state.entries.has(d.entry_code)).map(d=>[d.entry_code,d]));
       state.units=units.map(u=>{
         const available=state.entries.has(u.entry_code);
         return {...u,available,pilot_active:available&&designs.some(d=>d.entry_code===u.entry_code)};

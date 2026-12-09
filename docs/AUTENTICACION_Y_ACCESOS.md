@@ -63,3 +63,11 @@ Conexiones fallidas notifican que no se ha guardado en la nube. No afirmar sincr
 - Código de la Edge Function versionado en `supabase/functions/sr-grade-exam/index.ts`.
 - Las pantallas `/admin/` y `/mi-espacio/` son parte de la rama de desarrollo; **no están en producción hasta fusionar**.
 - No se ha creado contraseña ni se ha enviado correo alguno al administrador desde este cambio.
+
+## SUSTRAI AUTH-01 (2026-12-09)
+
+Las cuentas institucionales `@sustrai.app` confirmadas existentes reciben el atributo de servidor `app_metadata.sustrai_full_access=true`. Este permiso solo amplía la lectura del contenido publicado mediante `sr_can_access`; conserva los filtros editoriales y no concede administración, docencia ni datos de terceros. Las cuentas desactivadas siguen bloqueadas. Las reglas de recursos y grupos de las demás cuentas no cambian.
+
+Para cuentas futuras, usar exclusivamente Supabase Auth Admin API desde un entorno de confianza (nunca exponer su clave privilegiada en el navegador): `auth.admin.createUser({ email, password, email_confirm: true, app_metadata: { sustrai_full_access: true } })`. Confirmar únicamente cuentas cuya titularidad haya autorizado la administración. Usar identificadores cortos, dado el límite de nombre del perfil del proyecto compartido. El alta pública y el cambio de dirección hacia el dominio reservado quedan bloqueados en la base de datos. Para retirar el acceso, desactivar el perfil o retirar el atributo de servidor. No modificar roles administrativos.
+
+Validación previa: transacción revertida con una cuenta alumna existente, recurso oculto, aislamiento de perfiles/trabajos/resultados, cuenta desactivada, invitado, alta no autorizada incluso con metadatos de usuario falsificados, alta institucional autorizada y cambio de correo rechazado. 72 pruebas existentes de Node superadas. No se crearon cuentas persistentes de prueba.

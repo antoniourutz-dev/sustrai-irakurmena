@@ -257,3 +257,7 @@
 .b2-diagnostic-question .b2-option.is-incorrect,.b2-diagnostic-question .b2-option.is-incorrect:hover{background:var(--s-bad-soft);border-color:var(--s-bad)}
 @media(max-width:850px){.b2-steps.has-diagnostic{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.b2-steps.has-diagnostic{grid-template-columns:repeat(2,minmax(0,1fr))}.b2-diag-options{grid-template-columns:1fr}}
+
+/* Editorial entries awaiting review remain visible but cannot be opened. */
+.b2-topic:disabled,.b2-topic.is-unavailable{cursor:not-allowed;opacity:.62;background:var(--s-surface);border-style:dashed}
+.b2-topic:disabled .b2-topic-meta{color:var(--s-muted)}

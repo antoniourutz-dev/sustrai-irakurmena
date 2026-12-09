@@ -7,6 +7,7 @@ on:
       - 'sw.js'
       - 'tests/b2-learning-studio.test.mjs'
       - 'tests/b2-grammar-reader.test.mjs'
+      - 'tests/b2-path-loading.test.mjs'
       - '.github/workflows/b2-learning-contract.yml'
   push:
     branches: [main]
@@ -32,4 +33,4 @@ jobs:
         with:
           node-version: '22'
       - name: Check learning studio contract
-        run: node --test tests/b2-learning-studio.test.mjs tests/b2-grammar-reader.test.mjs
+        run: node --test tests/b2-learning-studio.test.mjs tests/b2-grammar-reader.test.mjs tests/b2-path-loading.test.mjs

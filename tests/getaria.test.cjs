@@ -119,3 +119,66 @@ test('Real-life practice and the notebook persist without recording learner text
   assert.doesNotMatch(JSON.stringify(reloaded),/draft|recording|audio/);
   assert.doesNotMatch(file('istorioak/audio.js'),/fetch\(|localStorage|storage\.setItem/);
 });
+
+// Deterministic media lifecycle tests with simulated device events.
+function microphone(getUserMedia) {
+  const events={}, calls=[];
+  class Recorder {
+    constructor(){this.state='inactive'; this.mimeType='audio/webm'}
+    start(){this.state='recording'}
+    stop(){
+      this.state='inactive';
+      queueMicrotask(()=>{
+        this.ondataavailable({data:new Blob(['sample'])});
+        this.onstop();
+      });
+    }
+  }
+  const listen = (key,fn)=>{events[key]=fn};
+  const api = require('node:vm').runInNewContext(file('istorioak/audio.js')+'\nAhotsa;',{
+    window:{ MediaRecorder:Recorder, addEventListener:listen },
+    navigator:{mediaDevices:{getUserMedia}},
+    document:{hidden:false,addEventListener:listen},
+    URL:{createObjectURL:()=>{calls.push('create');return 'blob:voice'},revokeObjectURL:url=>calls.push(url)},
+    MediaRecorder:Recorder, Blob, setTimeout, clearTimeout
+  });
+  const button={}, player={removeAttribute(){}}, status={};
+  return {api,calls,events,button,player,status,run:()=>api.record(button,player,status)};
+}
+test('Denied recording permissions give a writing fallback without creating any audio',async()=>{
+  const mic=microphone(async()=>{throw new Error('denied')});
+  await mic.run();
+  assert.match(mic.status.textContent,/idatzi/);
+  assert.equal(mic.button.disabled,false);
+  assert.deepEqual(mic.calls,[]);
+});
+test('Leaving before permission resolves immediately releases the eventual stream',async()=>{
+  let resolve, stops=0;
+  const mic=microphone(()=>new Promise(r=>resolve=r));
+  const pending=mic.run();
+  mic.api.release();
+  resolve({getTracks:()=>[{stop(){stops++}}]});
+  await pending;
+  assert.equal(stops,1);
+  assert.deepEqual(mic.calls,[]);
+});
+test('A stopped recording can be heard locally, then the temporary URL is revoked',async()=>{
+  let stops=0;
+  const mic=microphone(async()=>({getTracks:()=>[{stop(){stops++}}]}));
+  await mic.run();
+  await mic.run();
+  assert.equal(stops,1);
+  assert.equal(mic.player.hidden,false);
+  assert.equal(mic.player.src,'blob:voice');
+  mic.events.pagehide();
+  assert.deepEqual(mic.calls,['create','blob:voice']);
+});
+test('Closing during recording stops the track and discards late audio events',async()=>{
+  let stops=0;
+  const mic=microphone(async()=>({getTracks:()=>[{stop(){stops++}}]}));
+  await mic.run();
+  mic.api.release();
+  await Promise.resolve();
+  assert.equal(stops,1);
+  assert.deepEqual(mic.calls,[]);
+});

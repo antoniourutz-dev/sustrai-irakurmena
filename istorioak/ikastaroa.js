@@ -72,7 +72,7 @@ const Getaria = (() => {
       ],
       'Lainoa|altxatu|arte|hemen|itxarongo dugu.',
       'Lainoa altxatu arte hemen itxarongo dugu.',
-      'Egin bi plan lagun batekin. Zer egingo duzue euria egiten badu? Eta ateratzen badu?',
+      'Egin bi plan lagun batekin. Zer egingo duzue euria egiten badu? Eta euria egiteari uzten badio?',
       'Ahotsak azken bi hitzak errepikatu ditu. «Sare artean». Ane korrika abiatu da beherantz.',
       [['laino', 'niebla', 'Lainoa sartu da.'], ['itsasargi', 'faro', 'Itsasargira goaz.'], ['isilik', 'en silencio', 'Isilik geratu gara.']]),
     scene('Sare artean',
@@ -144,3 +144,13 @@ const Getaria = (() => {
   ];
 })();
 if (typeof module !== 'undefined') module.exports = Getaria;
+
+// Short tasks for real conversations. Only the learner's check mark is retained.
+const Kalean = [
+  ['Eskatu laguntza', 'Gaur, laguntza behar duzunean, hasi euskaraz.', 'Barkatu, lagunduko didazu?', 'Perdona, ¿me ayudas?'],
+  ['Galdetu oroitzapen bati buruz', 'Galdetu etxeko bati zer egiten zuen txikitan.', 'Nola deitzen zizuten bazkaltzera?', '¿Cómo te llamaban para comer?'],
+  ['Egin beste plan bat', 'Proposatu lagun bati zer egin euria egiten badu.', 'Euria egiten badu, kafe bat hartuko dugu?', 'Si llueve, ¿tomamos un café?'],
+  ['Eskertu laguntza', 'Eman eskerrak gaur zerbaitetan lagundu dizunari.', 'Eskerrik asko laguntzeagatik!', '¡Gracias por ayudarme!'],
+  ['Jarri hitzordua', 'Gonbidatu lagun bat paseatzera eta zehaztu ordua.', 'Zer iruditzen zaizu seietan elkartzea?', '¿Qué te parece si quedamos a las seis?'],
+  ['Parte hartu', 'Beste norbait euskaraz entzuten duzunean, esan zuk ere ikasi nahi duzula.', 'Nik ere euskaraz hitz egin nahi dut.', 'Yo también quiero hablar en euskera.']
+];

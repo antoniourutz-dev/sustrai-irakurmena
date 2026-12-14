@@ -9,7 +9,7 @@ const Bidaia = (() => {
   function track(source = {}) {
     const {done, i, step, branch, misses, cards, solved, tiles} = source || {};
     const route = {
-      done: subset(done, 6), i: valid(i,6) ? i : 0, step: valid(step,5) ? step : 0,
+      done: subset(done, 6), used: subset(source?.used, 6), i: valid(i,6) ? i : 0, step: valid(step,5) ? step : 0,
       branch: branch === 1 ? 1 : 0, misses: subset(misses,3), cards: {},
       solved: solved === true && [0,2,3].includes(step),
       tiles: step === 3 ? subset(tiles,i === 5 ? 4 : 5) : []

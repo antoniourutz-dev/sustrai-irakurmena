@@ -227,3 +227,19 @@ details p{font-size:15px}
  .intro{padding-inline:16px}
  .reader-body{padding-inline:15px}
 }
+.outside{border-radius:18px;padding:20px 24px;margin:18px 0;background:#fff0d4;border:1px solid #f2dfbe}
+.outside h3{margin:8px 0 6px;font-size:21px}
+.outside p{margin:8px 0}
+.outside button{min-height:42px;padding:6px 12px;border:1px solid #c6bda8;border-radius:12px;background:white;font-size:14px}
+.outside button[aria-pressed=true]{color:#026653;background:#eefaf1}
+blockquote{font:650 21px/1.35 var(--s-font-reading);padding-left:15px;margin:16px 0;border-left:3px solid #f1663c;overflow-wrap:anywhere}
+.reader-body [data-go^=save]{min-width:42px;margin-left:auto}
+.reader-body .listrow>div{flex:1}
+.story-art{background:url('/istorioak/getaria.webp') 95% 66%/152% auto;height:106px;margin-top:16px;border-radius:14px}
+.frame-1{background-size:218%;background-position:82% 86%}
+.frame-2{background-size:202%;background-position:44% 41%}
+.frame-3{background-size:200%;background-position:98% 90%}
+.frame-4{background-size:204%;background-position:100% 32%}
+.frame-5{background-size:120%;background-position:right 48%}
+@media(max-height:740px){.story-art{height:74px}.reader-body .story{font-size:18px;line-height:1.45}}
+@media(max-width:480px){.outside{padding:16px}.reader-body .listrow{padding:12px}.summary>div{overflow-wrap:anywhere}}

@@ -25,6 +25,14 @@
   const level = () => Bidaia.levels.indexOf(state.level);
   const due = () => Bidaia.pending(route());
   const partial = r => r.step || r.solved || r.misses.length;
+  function challenge(id) {
+    const [title,task,example,spanish] = Kalean[id];
+    const used = route().used.includes(id);
+    return `<div class="eyebrow">${icon('pin')} Euskara kalera · ${id+1}. atala</div>
+      <h3>${title}</h3><p>${task}</p>
+      <blockquote>«${example}»</blockquote>${help(spanish)}
+      ${button('used:'+id,icon('check')+(used?'Egin dut!':'Eginda markatu'),'quick',`aria-pressed="${used}"`)}`;
+  }
   function refresh() {
     const r = route();
     const ch = Getaria[r.i];
@@ -41,6 +49,9 @@
     $('startText').textContent = partial(r) ? 'Jarraitu' : r.done.includes(r.i) ? 'Berriro hasi' : r.i ? 'Hasi atala' : 'Hasi istorioa';
     $('completed').textContent = `${state.level} · ${r.done.length} / 6 atal osatuta`;
     $('journey').value = r.done.length;
+    const task = r.done.findLast(i=>!r.used.includes(i));
+    $('outside').hidden = task==null;
+    $('outside').innerHTML = task==null ? '' : challenge(task);
     $('due').hidden = !count;
     $('dueText').textContent = count + ' galdera dituzu berrikusteko';
     [$('word').textContent,$('translation').textContent,$('example').textContent] = words[daily];
@@ -111,13 +122,16 @@
     const r = route();
     const next = Math.min(...Object.values(r.cards).map(x=>x.due)) - Bidaia.day();
     const n = due().length;
+    const practice = r.done.length ?
+      `<h3>Euskara kalera · ${r.used.filter(i=>r.done.includes(i)).length} / ${r.done.length}</h3>
+       ${r.done.map(id=>`<details><summary>${r.used.includes(id)?'✓ ':''}${Kalean[id][0]}</summary><div class="outside">${challenge(id)}</div></details>`).join('')}` : '';
     screen(state.level+' · Istorioak','Nire aurrerapena',
       `<div class="summary"><div><b class="stat">${r.done.length}/6</b>Atalak</div><div><b class="stat">${Bidaia.streak(state)}</b>Egun segidan</div><div><b class="stat">${state.words.length}</b>Hitz gordeta</div></div>
        ${meter(r.done.length,6)}
        <h3>${n ? 'Gaurko berrikuspena' : 'Hurrengo urratsa'}</h3>
        <p>${n ? n+' galdera prest dituzu. Hasi zailenak egin zaizkizunekin.' : Number.isFinite(next) ? 'Hurrengo berrikuspena '+(next===1?'bihar.':next+' egun barru.') : 'Egin lehen atala. Zalantzak gaur berrikusiko dituzu, eta asmatutakoa bihar.'}</p>
-       <p class="note">Lehen saioan asmatuz gero, tartea luzatuko da. Egun batez, hiruz, zazpiz, hamalauz eta hogeita hamarrez. Istorioetan eta berrikuspenetan egindako lana zenbatzen da hemen.</p>
-       ${foot(n?cta('review','Berrikusi'):cta('story',r.done.length===6?'Berriro irakurri':'Jarraitu'),button('chapters','Atal guztiak'))}`);
+       <p class="note">Lehen saioan asmatuz gero, tartea luzatuko da. Berrikuspenen arteko tarteak 1, 3, 7, 14 eta 30 egunekoak dira. Istorioetan eta berrikuspenetan egindako lana zenbatzen da hemen.</p>
+       ${practice}${foot(n?cta('review','Berrikusi'):cta('story',r.done.length===6?'Berriro irakurri':'Jarraitu'),button('chapters','Atal guztiak'))}`);
   }
   function notebook() {
     screen('Hiztegia','Nire hitzak', state.words.length ?
@@ -139,7 +153,7 @@
     quiz = {type:'story', tried:false};
     if (r.step === 0) {
       quiz.why = ch.why;
-      render(ch.title,`<p id="passage" class="story">${ch.story}</p>
+      render(ch.title,`<div class="story-art frame-${r.i}" aria-hidden="true"></div><p id="passage" class="story">${ch.story}</p>
         ${listen('passage')}${spanish}${lexicon}<h3>${ch.question}</h3>
         <div id="options">${options(ch.answers)}</div>${after}`);
     } else if (r.step === 1) {
@@ -163,7 +177,8 @@
         ${foot(cta('check','Egiaztatu','id="check" disabled'),button('reset','Garbitu'))}${after}`);
       drawTiles();
     } else {
-      render('Orain, zure hitzekin',`<p>${ch.voice}</p><p class="story" id="sample">${ch.model}</p>
+      render('Orain, zure hitzekin',`<p>${ch.voice}</p>
+        <p class="story" id="sample">${r.i===5 ? ch.paths[r.branch][0] : ch.model}</p>
         <div class="actions">${listen('sample')}${Ahotsa.available ? button('record',icon('mic')+' Grabatu','quick','id="record"'):''}</div>
         <audio id="audio" aria-label="Zure grabazioa" controls hidden></audio><p id="status" role="status"></p>
         <p class="note">Ozen esan edo idatzi. ${Ahotsa.available?'Grabazioa gailu honetan bakarrik entzun daiteke eta urratsa uztean ezabatuko da. ':''}Ez dago zuzenketa automatikorik.</p>
@@ -218,15 +233,22 @@
     const ch = Getaria[r.i];
     const id = r.i;
     const misses = r.misses.length;
+    const verse = id===5 ? draft.trim() : '';
     draft = '';
     Bidaia.complete(state);
     save();
     screen(state.level+' · '+(id+1)+'. atala',r.done.length===6?'Misterioa argitu duzu!':'Atala osatu duzu!',
       `<p class="story" id="passage">${ch.ending}</p>${listen('passage')}
+       <blockquote id="yourVerse" hidden></blockquote>
+       <div class="outside">${challenge(id)}</div>
        <p>${3-misses} / 3 lehen saiakeran. ${misses ? 'Berrikusi zalantzak beste behin.' : 'Bihar hiru galderak berrikusteko aukera izango duzu.'}</p>
        <h3>Gorde zure hitzak</h3>${ch.words.map((_,i)=>wordRow(3*id+i)).join('')}
        <div class="actions">${due().length?button('review',icon('loop')+' Berrikusi ('+due().length+')'):''}${button('chapters','Atal guztiak')}</div>
        ${foot(r.done.length===6 ? cta('activity','Nire aurrerapena') : cta('story','Hurrengo atala'),button('close','Hasiera'))}`);
+    if (verse) {
+      $('yourVerse').textContent = 'Zure lerroa · '+verse;
+      $('yourVerse').hidden = false;
+    }
   }
   function drill(type) {
     const list = type==='flash' ? Bidaia.shuffle(state.words) : due();
@@ -268,7 +290,8 @@
         const line = kind===1 ? g.next : ch.order.map((v,j)=>j===part?'___':v).join(' ');
         quiz.solution = kind===1 ? g.answers[0] : ch.order[part];
         quiz.why = line.replace('___',quiz.solution) + (kind===1?' '+g.tip:'');
-        html = `<p class="answer">${line}</p>
+        html = `<p class="note">${kind === 1 ? g.topic + ' · Erabili ataleko forma bera.' : 'Idatzi ereduan falta den zatia.'}</p>
+          <p class="answer">${line}</p>
           <form id="fill"><label for="typed">Osatu hutsunea</label><input id="typed" required maxlength="70" autocomplete="off" spellcheck="false">
           ${foot('<button class="ink" type="submit">Egiaztatu</button>',button('reveal','Erakutsi erantzuna'))}</form>`;
       }
@@ -305,6 +328,18 @@
       case 'meaning':
         $('translation').hidden = !$('translation').hidden;
         target.setAttribute('aria-expanded',String(!$('translation').hidden)); break;
+      case 'used': {
+        if (!r.done.includes(n)) return;
+        const wasUsed = r.used.includes(n);
+        if (wasUsed) r.used.splice(r.used.indexOf(n),1);
+        else { r.used.push(n); Bidaia.mark(state); }
+        save();
+        if (dialog.open) {
+          if ($('readerTitle').textContent==='Nire aurrerapena') activity();
+          else target.closest('.outside').innerHTML=challenge(n);
+        } else activity();
+        break;
+      }
       case 'saveDaily': toggle(daily); break;
       case 'save':
         toggle(n);
@@ -356,7 +391,7 @@
   main.querySelectorAll('[data-go]').forEach(b=>b.disabled=true);
   try { await cloud?.ready; } catch { persistent = false; }
   const active = Boolean(cloud?.user() && cloud.profile()?.active);
-  const name = cloud?.profile()?.name?.trim().split(/\s/)[0];
+  const name = String(cloud?.profile()?.name||'').trim().split(/\s/)[0];
   if (active && name && name.length<=18 && !name.includes('@')) $('studentName').textContent=', '+name;
   if (active) {
     $('accountLead').textContent = 'Ikusi zure lanak, emaitzak eta istorioetako aurrerapena.';

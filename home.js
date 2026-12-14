@@ -245,8 +245,8 @@
        <div class="outside">${challenge(id)}</div>
        <p>${3-misses} / 3 lehen saiakeran. ${misses ? 'Berrikusi zalantzak beste behin.' : 'Bihar hiru galderak berrikusteko aukera izango duzu.'}</p>
        <h3>Gorde zure hitzak</h3>${ch.words.map((_,i)=>wordRow(3*id+i)).join('')}
-       <div class="actions">${due().length?button('review',icon('loop')+' Berrikusi ('+due().length+')'):''}${button('chapters','Atal guztiak')}${button('studyPlan','Nire plana →')}</div>
-       ${foot(r.done.length===6 ? cta('activity','Nire aurrerapena') : cta('story','Hurrengo atala'),button('studyPlan','Nire plana →'),button('close','Hasiera'))}`);
+       <div class="actions">${due().length?button('review',icon('loop')+' Berrikusi ('+due().length+')'):''}${button('chapters','Atal guztiak')}</div>
+       ${foot(r.done.length===6 ? cta('activity','Nire aurrerapena') : cta('story','Hurrengo atala'),button('studyPlan','Nire plana →'))}`);
     if (verse) {
       $('yourVerse').textContent = 'Zure lerroa · '+verse;
       $('yourVerse').hidden = false;
@@ -266,7 +266,7 @@
       screen(heading,'Saioa amaitu duzu',
         `<p>${hits} / ${list.length} lehen saiakeran.</p>
          <p>${flash ? 'Erabili hitz hauetako bat gaur norbaitekin hitz egitean.' : due().length ? 'Zalantzak berriro landu ditzakezu orain.' : 'Gaurko galdera guztiak berrikusi dituzu.'}</p>
-         ${foot(!flash && due().length ? cta('review','Berrikusi') : cta('story','Istoriora joan'),button('studyPlan','Nire plana →'),button('close','Hasiera'))}`);
+         ${foot(!flash && due().length ? cta('review','Berrikusi') : cta('story','Istoriora joan'),button('studyPlan','Nire plana →'))}`);
       return;
     }
     quiz.tried = false;

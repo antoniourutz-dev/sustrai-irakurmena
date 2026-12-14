@@ -201,7 +201,7 @@
     return { value: task.filled / 4, text: task.filled + ' / 4 atal prestatuta' };
   }
 
-  const SKILL = { reading: 'Irakurmena', writing: 'Idazmena', speaking: 'Ahozkoa' };
+  const SKILL = { reading: 'Irakurmena', writing: 'Idazmena', speaking: 'Mintzamena' };
   const MODE = { simulation: 'Simulazioa', practice: 'Praktika', training: 'Praktika' };
 
   function openTasks(tasks) {

@@ -12,6 +12,8 @@ Cada sesión ofrece una acción concreta y su motivo. Puedes sustituir un paso, 
 2. **IVAP, C1, 15 minutos, equilibrado**. Contesta una pregunta en una prueba. Vuelve al plan y reanuda la prueba manteniendo el modo. Tres preguntas nuevas en la misma visita y prueba cuentan como práctica. Las respuestas siguen sujetas al sistema de corrección del examen. Una prueba finalizada ya no se propone como interrumpida.
 3. **Fluidez, B2, 30 minutos, gramática**. Abre el recorrido guiado o la práctica breve desde el catálogo. En una ficha de gramática escribe un ejemplo propio, compáralo y confirma el trabajo. Si marcas «Kostatu zait», mira la propuesta para mañana. Los repasos vencidos se atienden primero.
 
+La práctica breve de conversación usa siete escenas cotidianas. Hay otras ocho consignas para quienes preparan el C1. Cuatro trabajan la comunicación con la ciudadanía y las propuestas de servicio público para IVAP. Cuatro invitan a justificar opiniones, contrastar argumentos y elegir el registro al preparar HABE. Son materiales propios, no preguntas oficiales.
+
 ## Diseño e integración
 
 La aplicación contenía distintos encabezados, vocabulario de navegación dispar y catálogos con estilos independientes. Ahora las 18 páginas exponen la misma navegación y el mismo acceso al plan. Las pruebas a pantalla completa conservan el botón de vuelta al catálogo y su modo de concentración. En administración el plan pertenece al titular de la sesión. No es el plan del alumno inspeccionado.

@@ -254,3 +254,48 @@ test('Refuse to overwrite unavailable account state. Recover an unfinished draft
   assert.equal(loaded.urls[1],'/ahozkoa/?ataza=ivap-1&mode=simulation&org=IVAP');
 });
 
+
+test('Short exam tasks match the selected institution, have a clear minimum and distinguish practice from official material',async()=>{
+  for(const [goal,titles] of [
+    ['IVAP',/Herritarren arreta|Liburutegia|Udalaren webgunea|Auzoko obrak/],
+    ['HABE',/Etxetik lan egitea|Auzoko dendak|Euskara aisialdian|Mugikorrak ikasgelan/]
+  ]){
+    const ui=await interfaceFor('home');
+    ui.setup({goal,minutes:5,focus:'writing',level:'C1'});
+    assert.equal(ui.profile().session.steps[0].key,'note');
+    assert.match(ui.dialog.innerHTML,titles);
+    ui.click('start:note');
+    assert.match(ui.dialog.innerHTML,/Ez da proba ofiziala/);
+    ui.ids.hbDraft.value='Egun on, lagunok.';
+    ui.click('compare:note');
+    assert.match(ui.ids.hbHint.textContent,/12 hitz/);
+    ui.ids.hbDraft.value='Gure kalea itxiko dugu astelehenean eta asteazkenean berriro zabalduko dugu lanak amaitu ondoren.';
+    ui.click('compare:note');
+    assert.equal(ui.ids.hbCompare.hidden,false);
+    ui.click('self:note');
+    assert.equal(ui.header['--hb-progress'],'100%');
+    assert.doesNotMatch(ui.data.get(M.key),/kalea/);
+  }
+});
+test('Both reading workshops reward three distinct new answers, never a repeated answer',()=>{
+  for(const file of ['app.js','habe/app.js']){
+    const source=read(file);
+    const start=source.indexOf('const hbAnswers=new Map();');
+    const end=source.indexOf('}',source.indexOf(' renderQuestion();',start));
+    assert.ok(start>0&&end>start);
+    const answers={},events=[];
+    const c=vm.createContext({
+      window:{HBStudy:{finish:k=>events.push(k)}},part:0,current:1,
+      exam:()=>({id:'2026'}),answersOf:()=>answers,answers:()=>answers,requestedMode:()=>'practice',
+      storageKey(){},answerKey(){},write(){},save(){},renderQuestion(){},renderPassage(){},tabs(){},
+      progressBar(){},renderTabs(){},renderProgress(){}
+    });
+    vm.runInContext(source.slice(start,end+1),c);
+    function choose(n,answer){c.current=n;if(c.choose)c.choose(answer);else c.commitChoice(n,answer);}
+    choose(1,'A');choose(1,'B');choose(2,'A');
+    assert.equal(events.length,0);
+    choose(3,'A');choose(4,'A');
+    assert.deepEqual(events,['reading']);
+  }
+});
+

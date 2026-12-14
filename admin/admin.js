@@ -240,7 +240,7 @@
     return 'members';
   }
   const organismOf = (item) => (/^(ivap|habe)-/i.exec(item.slug || '') || [])[1]?.toUpperCase() || 'SUSTRAI';
-  const KIND_LABEL = { reading: 'Irakurmena', writing: 'Idazmena', speaking: 'Ahozkoa' };
+  const KIND_LABEL = { reading: 'Irakurmena', writing: 'Idazmena', speaking: 'Mintzamena' };
 
   function visibleContent() {
     const search = $('contentSearch').value.toLocaleLowerCase('eu').trim();

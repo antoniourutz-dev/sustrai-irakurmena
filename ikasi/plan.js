@@ -27,7 +27,13 @@
     games:['Jokoak','zinok','teusk','cross','mint'],zinok:['ZINOK','zinok'],teusk:['TEUSK','teusk'],
     cross:['Gurutzegramak','cross'],mint:['MINTZAKATS','mint']
   };
-  const entry=key=>M.tasks[key];
+  function entry(key){
+    const t=M.tasks[key];
+    if(!M.exam(profile.prefs)||!['talk','note'].includes(key))return t;
+    const prompt=promptFor(today);
+    const label=key==='talk'?'Azaldu zure jarrera':'Idatzi proposamen bat';
+    return [t[0],label+' · '+prompt[0],prompt[1],t[3],t[4]];
+  }
   const title=key=>key==='story'?Getaria[snapshot.story.i].title:entry(key)[1];
   const labels={mix:'Orekatua',reading:'Irakurmena',speaking:'Mintzamena',writing:'Idazmena',vocabulary:'Hiztegia',grammar:'Gramatika'};
   const advice={
@@ -146,7 +152,8 @@
   function tomorrow(){
     const due=Bidaia.pending(snapshot.story,today+1).length;
     const forecast=M.recommendation(profile,{...snapshot,due},today+1).steps[0];
-    return `<div class="hb-tomorrow">${cap('Biharko proposamena')}<strong>${title(forecast.key)}</strong>
+    const label=M.exam(profile.prefs)&&['talk','note'].includes(forecast.key)?M.labels[M.skill(forecast.key)]+' · '+promptFor(today+1)[0]:title(forecast.key);
+    return `<div class="hb-tomorrow">${cap('Biharko proposamena')}<strong>${label}</strong>
      <p>${forecast.why==='due'?due+' galdera berrikusteko.':M.reasons[forecast.why]}</p></div>`;
   }
   function dashboardView(){
@@ -320,11 +327,31 @@
     ['Auzoan','Gomendatu leku bat auzora iritsi berri den norbaiti eta eman arrazoi bat.','Zoaz plazako liburutegira. Leku lasaia da eta irakurketa talde bat dago.','Toki bat aipatu duzu? Zergatik gustatzen zaizun azaldu duzu?'],
     ['Telefonoz','Ez duzu ondo ulertu. Eskatu berriro esateko eta baieztatu hitzordua.','Esango didazu berriro, polikiago? Orduan, bihar seietan elkartuko gara, ezta?','Argibideak eskatu dituzu? Hitzordua baieztatu duzu?']
   ];
+  // Original C1 warm-ups. These do not simulate the official format or assign grades.
+  const warmups={
+    IVAP:[
+      ['Herritarren arreta','Proposatu itxaronaldiak laburtzeko neurri bat eta aipatu muga bat.','Aurretiko hitzorduen kopurua handitzea proposatzen dut. Nolanahi ere, hitzordurik gabe datozenentzat ere tarte bat gorde beharko litzateke.','Zehaztu duzu neurria? Kontuan hartu duzu nori egin diezaiokeen kalte?'],
+      ['Liburutegia','Azaldu udalari zergatik luzatu behar den liburutegiko ordutegia eta nola probatuko zenukeen aldaketa.','Ikasle askok ezin dute arratsaldez liburutegira joan. Azterketa garaian ordubete geroago ixtea eta erabilera neurtzea proposatzen dugu.','Beharrari erantzuten dio neurriak? Badago emaitza neurtzeko modurik?'],
+      ['Udalaren webgunea','Azaldu izapide bat errazteko aldaketa eta eman adibide zehatz bat.','Izapide bakoitzaren hasieran beharrezko agiriak zerrendatuko nituzke. Hartara, eskatzaileek ez lukete inprimakia erdibidean utzi beharko, esaterako, ziurtagiri baten bila joateko.','Arazoa ulertzen da? Adibideak argitzen du proposamena?'],
+      ['Auzoko obrak','Jakinarazi auzotarrei kale bat itxiko dela, zergatia eta ordezko bidea aipatuta.','Ur hodia konpontzeko, astelehenean Kale Nagusia itxiko dugu. Plazara joateko, erabili Eliza kalea. Eragozpenak barkatuko dizkiguzuelakoan gaude.','Argi daude eguna, arrazoia eta ibilbide berria?']
+    ],
+    HABE:[
+      ['Etxetik lan egitea','Eman iritzia telelanari buruz, kontrako argudio bati ere erantzunez.','Etxetik lan egiteak joan-etorriak aurrezten ditu. Egia da taldearen kohesioa ahuldu dezakeela, baina astean bitan elkartuz gero, arrisku hori txikiagoa litzateke.','Aipatu duzu beste ikuspegi bat? Zure erantzuna arrazoitu duzu?'],
+      ['Auzoko dendak','Azaldu nola eragiten duen sareko erosketak auzoan eta proposatu irtenbide bat.','Sarean erostea erosoa da, baina kaleak hustu egiten dira dendak ixten direnean. Auzoko saltokiek banaketa zerbitzu bateratua eskain lezakete.','Lotu dituzu kausa eta ondorioa? Proposamena zehatza da?'],
+      ['Euskara aisialdian','Konbentzitu lagun talde bat euskarazko jarduera bat antolatzeko. Aipatu balizko eragozpen bat.','Zer iruditzen zaizue euskarazko film bat ikustea? Baten batek elkarrizketei jarraitzeko zailtasunak izanez gero, azpitituluak jar ditzakegu.','Egokitu duzu tonua lagunartera? Eman duzu konponbiderik?'],
+      ['Mugikorrak ikasgelan','Alderatu debekua eta erabilera mugatua. Ondorioztatu zein den zure aukera.','Debekuak arreta galtzea eragotz dezake. Hala ere, mugikorra hiztegi gisa erabil daitekeenez, nahiago nuke zertarako eta noiz erabili adostea.','Bi aukerak azaldu dituzu? Ondorioak lotura du arrazoiekin?']
+    ]
+  };
+  function promptFor(day){
+    const pool=warmups[profile.prefs.goal]||scenes;
+    return pool[day%pool.length];
+  }
   function production(key){
-    const [where,cue,model,check]=scenes[today%scenes.length];
+    const [where,cue,model,check]=promptFor(today);
     const talk=key==='talk';
     const extra={B1:'Hasi bi esaldi laburrekin.',B2:'Lotu ideiak eta erabili lokailu bat.',C1:'Egokitu erregistroa solaskideari eta eskaini beste aukera bat.'}[profile.prefs.level];
-    show(where,`<p>${cue} ${extra}</p>
+    const framing=M.exam(profile.prefs)?'<p class="hb-small">'+profile.prefs.goal+' · Prestatzeko ariketa laburra. Ez da proba ofiziala.'+(talk?'':' Idatzi 12 hitz gutxienez.')+'</p>':'';
+    show(where,`${framing}<p>${cue} ${extra}</p>
       ${talk ? `<p>Esan ozen erantzuna. ${Ahotsa.available?'Nahi baduzu, grabatu 45 segundo gehienez. Irten bezain laster ezabatuko da.':''}</p>
       ${Ahotsa.available?button('record','Grabatu','hb-minor','id="hbRecord"'):''}<audio id="hbPlayer" controls hidden></audio><p id="hbMic" role="status"></p>`:
       '<label class="hb-field">Zure mezua<textarea id="hbDraft" placeholder="Idatzi hemen…" rows="4" maxlength="700"></textarea></label><p class="hb-small">Zirriborroa ez da gordeko.</p>'}
@@ -373,8 +400,8 @@
         break;
       case 'record': Ahotsa.record($('hbRecord'),$('hbPlayer'),$('hbMic'));break;
       case 'compare':
-        if(key==='note'&&($('hbDraft').value.trim().match(/[\p{L}]+/gu)||[]).length<3){
-          $('hbHint').textContent='Idatzi gutxienez hiru hitz ereduarekin alderatu aurretik.';$('hbDraft').focus();return;
+        if(key==='note'&&($('hbDraft').value.trim().match(/[\p{L}]+/gu)||[]).length<(M.exam(profile.prefs)?12:3)){
+          $('hbHint').textContent='Idatzi gutxienez '+(M.exam(profile.prefs)?'12':'hiru')+' hitz ereduarekin alderatu aurretik.';$('hbDraft').focus();return;
         }
         $('hbHint').textContent='';
         $('hbCompare').hidden=false;

@@ -63,6 +63,9 @@
       button.addEventListener('click', () => cloud.openLogin('login'));
       root.append(button);
     }
+    const story = make('a','Landu euskara istorio batekin →','practice-story');
+    story.href='/#istorioa';
+    root.append(story);
     root.hidden = false;
   };
   const clear = () => {

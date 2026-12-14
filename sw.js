@@ -1,5 +1,5 @@
 /* SUSTRAI PWA service worker */
-const CACHE_VERSION = 'sustrai-pwa-v69-auth-01';
+const CACHE_VERSION = 'sustrai-pwa-v70-getaria-01';
 const SHELL = [
   '/',
   '/index.html',
@@ -39,6 +39,12 @@ const SHELL = [
   '/fonts/hitzbira-display-var.woff',
   '/start.css',
   '/home.js',
+  '/istorioak/ikastaroa.js',
+  '/istorioak/core.js',
+  '/istorioak/audio.js',
+  '/istorioak/space.js',
+  '/istorioak/getaria.webp',
+  '/istorioak/arloak.webp',
   '/fonts/inter-400.woff2',
   '/fonts/inter-500.woff2',
   '/fonts/inter-600.woff2',

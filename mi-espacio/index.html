@@ -17,7 +17,7 @@
   <link rel="preload" href="/fonts/inter-display-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/theme.css?v=20261121-nav1">
   <link rel="stylesheet" href="/auth.css?v=20261117-ezabatu">
-  <link rel="stylesheet" href="/mi-espacio/space.css?v=20261117-ezabatu">
+  <link rel="stylesheet" href="/mi-espacio/space.css?v=20261214-getaria1">
 <link rel="stylesheet" href="/hitzbira.css?v=20261117-ezabatu"></head>
 <body class="has-tabbar">
 <header class="site-header">
@@ -41,6 +41,15 @@
       <p>Ikusten duzuna nabigatzaile honetan dago. Sortu kontua lanak ez galtzeko eta beste gailuetan jarraitzeko.</p>
     </div>
     <button id="login" type="button" class="space-btn primary">Sartu edo erregistratu</button>
+  </section>
+
+  <section class="space-notice" id="stories" hidden aria-labelledby="storyHeader">
+    <div><strong id="storyHeader">Getariako misterioa</strong><p id="storyCount"></p></div>
+    <div class="story-links">
+      <a class="space-link" href="/#hitzak">Nire hitzak</a>
+      <a id="storyReview" class="space-link" href="/#berrikusi" hidden></a>
+      <a id="storyNext" class="space-btn primary" href="/#istorioa">Jarraitu</a>
+    </div>
   </section>
 
   <section class="space-block" aria-labelledby="continueTitle">
@@ -95,11 +104,13 @@
 
 <nav class="tabbar" aria-label="Atal nagusiak"><a href="/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Hasiera</span></a><a href="/azterketak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l2 4-6 4-6-4z"/><circle cx="12" cy="15" r="5"/><path d="m10 15 1.4 1.4L14 14"/></svg></span><span>Azterketak</span></a><a href="/gramatika/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg></span><span>Gramatika</span></a><a href="/ariketak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 9 1.5 1.5L12 8m1 2h3M8 15h8"/></svg></span><span>Ariketak</span></a><a href="/jokoak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="11" rx="5"/><path d="M8 10v7m-3.5-3.5h7M16 12h.01M19 15h.01"/></svg></span><span>Jokoak</span></a><a href="/mi-espacio/" aria-current="page"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Nire espazioa</span></a></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" defer></script>
-<script src="/auth.js?v=20261117-ezabatu" defer></script>
+<script src="/auth.js?v=20261214-getaria1" defer></script>
 <script src="/account-kit.js?v=20261117-ezabatu" defer></script>
 <script src="/exam-names.js?v=20261117-ezabatu" defer></script>
 <script src="/attempts-kit.js?v=20261117-ezabatu" defer></script>
 <script src="/progress-kit.js?v=20261117-ezabatu" defer></script>
+<script src="/istorioak/core.js?v=20261214-getaria1" defer></script>
+<script src="/istorioak/space.js?v=20261214-getaria1" defer></script>
 <script src="/mi-espacio/app.js?v=20261117-ezabatu" defer></script>
 <script src="/pwa.js?v=20261117-ezabatu" defer></script>
 </body>

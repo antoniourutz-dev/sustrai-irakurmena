@@ -59,6 +59,7 @@
      console.warn('SUSTRAI cloud sync error',err?.code||'connection');
    }finally{state.busy=false;if(!failed&&(state.dirty.size||state.deleted.size))schedule()}
  }
+ let cloudLoaded=false;
  async function reloadCloud(){
    const {data,error}=await state.client.from('sr_app_state').select('storage_key,value_text').eq('user_id',state.user.id).limit(2000);
    if(error)throw error;
@@ -83,6 +84,7 @@
        state.profile=joined.data;
        if(!state.profile?.active){notify('Kontua desaktibatuta dago.');return}
        await reloadCloud();
+       cloudLoaded=true;
      }
      state.client.auth.onAuthStateChange((event) => {if(event==='PASSWORD_RECOVERY')openDialog('recover');if(event==='SIGNED_OUT'&&state.user)setTimeout(()=>location.reload(),0)});
    } catch(err){
@@ -230,6 +232,7 @@
    }
  }
  window.SustraiCloud={
+   canSaveStories:()=>!state.user || (cloudLoaded && !!state.profile?.active),
    storage,headers,client:()=>state.client,profile:()=>state.profile,user:()=>state.user,
    isAdmin:()=>!!state.profile?.admin,flush,importGuestData,openLogin:openDialog,
    setProfile:(next)=>{if(next)state.profile=next},

@@ -1,7 +1,7 @@
 {
-  "name": "HitzBira · Euskara C1",
+  "name": "HitzBira · Euskara ikasi",
   "short_name": "HitzBira",
-  "description": "Prestatu euskarako C1 irakurmen-, idazmen- eta mintzamen-probak, IVAP eta HABEko benetako deialdiekin.",
+  "description": "Ikasi euskara istorioekin, ariketekin eta jokoekin. Prestatu HABE eta IVAPeko probak.",
   "lang": "eu",
   "dir": "ltr",
   "start_url": "/",
@@ -10,7 +10,10 @@
   "orientation": "any",
   "background_color": "#F4F5FA",
   "theme_color": "#11132B",
-  "categories": ["education", "productivity"],
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png?v=hitzbira",
@@ -39,28 +42,59 @@
   ],
   "shortcuts": [
     {
+      "name": "Istorioak",
+      "short_name": "Istorioak",
+      "url": "/#istorioa",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png?v=hitzbira",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Irakurmena",
       "short_name": "Irakurmena",
       "url": "/irakurmena/",
-      "icons": [{ "src": "/icons/icon-192.png?v=hitzbira", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png?v=hitzbira",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Idazmena",
       "short_name": "Idazmena",
       "url": "/idazlanak/",
-      "icons": [{ "src": "/icons/icon-192.png?v=hitzbira", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png?v=hitzbira",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Ahozkoa",
       "short_name": "Ahozkoa",
       "url": "/ahozkoa/",
-      "icons": [{ "src": "/icons/icon-192.png?v=hitzbira", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png?v=hitzbira",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Nire espazioa",
       "short_name": "Espazioa",
       "url": "/mi-espacio/",
-      "icons": [{ "src": "/icons/icon-192.png?v=hitzbira", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png?v=hitzbira",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

@@ -217,6 +217,7 @@
   function finish() {
     if(state.phase!=='playing'||solvedCount()!==WORDS.length)return;
     state.phase='finished';state.finishedAt=Date.now();
+    window.HBStudy?.finish('cross');
     if(state.mode==='erronka') {
       const score=scoreBreakdown();
       const result={version:PUZZLE_VERSION,mode:'erronka',score:score.total,

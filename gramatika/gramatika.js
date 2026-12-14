@@ -117,11 +117,14 @@
     const reader = window.SustraiGrammarReader;
     if (!reader) throw new Error('reader_missing');
     reader.outline(root, reader.render(root, entry, data));
+    window.HBStudy?.transfer();
   }
   async function readDetails(entry) {
     return window.SustraiGrammarReader.load(entry, state.client);
   }
   function detailView(enabled) {
+    $('hbTransfer').hidden=true;
+    $('hbTransfer').replaceChildren();
     $('grammarTop').classList.toggle('is-detail', enabled);
     document.querySelector('.skip')?.setAttribute('href',enabled?'#grammarDetailTitle':'#pageTitle');
     if (!enabled) {

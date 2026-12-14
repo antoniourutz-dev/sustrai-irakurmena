@@ -28,6 +28,7 @@
  }
  function saveResult(rows,seconds){
    const s=z.score(rows);
+    window.HBStudy?.finish('zinok',s);
    const record={id:window.crypto?.randomUUID?.()||String(Date.now()),game:'zinok',
       mode:'synonym',label:descriptions[state.level],level:state.level,
       completedAt:new Date().toISOString(),durationSeconds:seconds,correct:s.correct,total:s.total,

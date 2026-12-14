@@ -135,6 +135,7 @@
   }
   function storeResult() {
     const summary = core.score(state.questions, state.responses);
+    window.HBStudy?.finish('teusk',{correct:summary.correct,total:summary.total});
     const record = {
       id: window.crypto?.randomUUID?.() || String(Date.now()), game: 'teusk',
       label: state.selectedLevel === 0 ? 'Pertsonalizatua' : state.selectedLevel + '. sorta',

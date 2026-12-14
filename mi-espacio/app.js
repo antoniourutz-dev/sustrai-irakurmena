@@ -17,7 +17,7 @@
   const P = () => window.SustraiProgress;
   const hrefOf = (t) => P().hrefOf(t);
   const progressOf = (t) => P().progressOf(t);
-  const SKILL = { reading: 'Irakurmena', writing: 'Idazmena', speaking: 'Ahozkoa' };
+  const SKILL = { reading: 'Irakurmena', writing: 'Idazmena', speaking: 'Mintzamena' };
   const MODE = { simulation: 'Simulazioa', practice: 'Praktika', training: 'Praktika' };
   const time = (iso) => (iso ? new Date(iso).getTime() || 0 : 0);
 
@@ -61,7 +61,7 @@
     const open = [...tasks.reading.filter((t) => !t.done), ...tasks.writing, ...tasks.speaking];
     const last = Math.max(0, ...rows.map((r) => time(r.updated_at)), ...results.map((r) => time(r.when)));
     const bits = [];
-    bits.push(open.length ? open.length + ' lan martxan' : 'Ez duzu lanik martxan');
+    bits.push(open.length ? open.length + ' lan martxan' : 'Ez duzu azterketarik martxan');
     if (results.length) bits.push(results.length + ' proba zuzenduta');
     if (last) bits.push('azken jarduera: ' + kit().euWhen(last));
     $('summary').textContent = bits.join(' · ');
@@ -215,7 +215,7 @@
       .sort((a, b) => b.updated - a.updated);
     if (!list.length) {
       emptyState(root, filter === 'speaking' ? 'Oraindik ez duzu ahozko oharrik.' : filter === 'writing' ? 'Oraindik ez duzu idazlanik.' : filter === 'reading' ? 'Ez duzu irakurmen-probarik martxan.' : 'Oraindik ez duzu lanik martxan.',
-        [['Irakurmena', '/irakurmena/'], ['Idazmena', '/idazlanak/'], ['Ahozkoa', '/ahozkoa/']]);
+        [['Irakurmena', '/irakurmena/'], ['Idazmena', '/idazlanak/'], ['Mintzamena', '/ahozkoa/']]);
       return;
     }
     root.replaceChildren(...list.map((task) => {

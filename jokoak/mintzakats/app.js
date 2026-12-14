@@ -254,6 +254,7 @@
    const r=state.record;
    r.completed=true;r.completedAt=new Date().toISOString();r.currentIndex=20;
    r.score=core.scoreGame(r.answers);
+    window.HBStudy?.finish('mint',{correct:r.score.correct,total:20});
    saveRecords(true);renderSummary();
  }
  function mistakesForToday(){

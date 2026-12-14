@@ -224,7 +224,16 @@ async function start(){await window.SustraiCloud.ready;
   $('taskSearch').oninput=renderList;
   $('trainingMode').onclick=()=>setMode('training');
   $('simulationMode').onclick=()=>setMode('simulation');
-  $('draft').addEventListener('input',()=>{updateWordCount();saveDraft()});
+  const initialCounts=new Map();
+  $('draft').addEventListener('input',()=>{
+    const k=draftKey();
+    if(k&&!initialCounts.has(k))initialCounts.set(k,countWords(loadDraft()));
+    updateWordCount();saveDraft();
+    if(k&&countWords($('draft').value)-initialCounts.get(k)>=30){
+      initialCounts.set(k,Infinity);
+      window.HBStudy?.finish('writing');
+    }
+  });
   $('copyDraft').onclick=copyDraft;$('downloadDraft').onclick=downloadDraft;
   $('timerToggle').onclick=toggleTimer;$('clearDraft').onclick=clearDraft;
   if($('exitFocus'))$('exitFocus').onclick=()=>{running=false;updateClock();notify('Kontzentrazio-modua itxita')};
@@ -247,7 +256,12 @@ async function start(){await window.SustraiCloud.ready;
     if(!tasks.length)throw Error('Oraindik ez dago idazlanik argitaratuta.');
     let previous;try{previous=sessionStorage.getItem('sustrai-writer-last')}catch{}
     let requested=null,requestedMode=null;try{const params=new URLSearchParams(window.location.search);requested=params.get('ataza');requestedMode=params.get('mode')}catch{}
-    selectTaskBySlug(tasks.some(t=>t.slug===requested)?requested:(tasks.some(t=>t.slug===previous)?previous:tasks[0].slug));
+    const org=new URLSearchParams(location.search).get('org');
+    const matches=tasks.filter(t=>t.org_code===org);
+    if(matches.length)$('sourceFilter').value=org;
+    const pool=matches.length?matches:tasks;
+    const startSlug=pool.find(t=>t.slug===requested)?.slug||pool.find(t=>t.slug===previous)?.slug||pool[0].slug;
+    selectTaskBySlug(startSlug);
     if(requestedMode==='simulation')setMode('simulation');
     window.SustraiStage?.init({breakpoint:850,open:slug=>{selectTaskBySlug(slug);return selected?.slug===slug},title:()=>selected?.title_eu||''});
   }catch(error){

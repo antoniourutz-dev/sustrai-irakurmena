@@ -1,6 +1,10 @@
 /* SUSTRAI PWA service worker */
-const CACHE_VERSION = 'sustrai-pwa-v70-getaria-02';
+const CACHE_VERSION = 'sustrai-pwa-v71-bat-01';
 const SHELL = [
+  '/ikasi/model.js',
+  '/ikasi/plan.js',
+  '/ikasi/hitzbira.css',
+  '/ikasi/paisaiak.webp',
   '/',
   '/index.html',
   '/jokoak/',

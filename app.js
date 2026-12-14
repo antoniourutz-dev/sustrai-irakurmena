@@ -371,6 +371,8 @@ async function finish(){
      const p=points(),k='sustrai-attempts-v3-'+e.id,attempts=read(k,[]);
      attempts.push({at:new Date().toISOString(),key:clientAttemptKey(),score:p.score,correct:p.correct,elapsed:t.elapsed,mode:requestedMode(),sheet:window.SustraiAttempts.sheetOf(attemptParts(),answersOf,(index,n,letter)=>srIsCorrect(e.items[index],n,letter))});
      write(k,attempts.slice(-30));
+     const measured=resultData();
+     if(measured.correct+measured.wrong>=3)window.HBStudy?.finish('reading',{correct:measured.correct,total:measured.total});
    }
    setFocusMode(false);$('grade').hidden=false;summary();tick();
  }catch(error){console.error(error);toast('Ezin izan da zuzendu: saiatu berriro');}
@@ -393,7 +395,16 @@ function view(tab){const questions=tab==='questions';document.body.classList.tog
 function selectQuestion(n){current=n;renderQuestion();view('questions')}
 function step(delta){current=Math.max(task().r[0],Math.min(task().r[1],current+delta));renderQuestion()}
 function choose(letter){let a=answersOf(),it=task(),n=current;if(a[n]===letter)return;if(it.type==='fragments'){const other=Object.keys(a).map(Number).find(k=>k!==n&&a[k]===letter);if(other){askReassign(letter,other,n,a[n]||'');return}}commitChoice(n,letter)}
-function commitChoice(n,letter,clear){let a=answersOf();if(clear)delete a[clear];a[n]=letter;write(storageKey(exam().id,part),a);renderQuestion();renderPassage(false);tabs();progressBar()}
+const hbAnswers=new Map();
+function commitChoice(n,letter,clear){let a=answersOf();const isNew=!a[n]&&!clear;if(clear)delete a[clear];a[n]=letter;write(storageKey(exam().id,part),a);
+ if(isNew){
+   const key=exam().id+'-'+requestedMode(),seen=hbAnswers.get(key)||new Set();
+   const before=seen.size;
+   seen.add(part+'-'+n);
+   hbAnswers.set(key,seen);
+   if(before===2&&seen.size===3)window.HBStudy?.finish('reading');
+ }
+ renderQuestion();renderPassage(false);tabs();progressBar()}
 /* Testu zatiak: each letter fits one gap only. When the student picks a letter already used in another gap,
    ask before moving it, so a slip of the finger never silently empties an earlier answer. */
 function reassignDialog(){let d=$('reassignDialog');if(d)return d;d=document.createElement('div');d.id='reassignDialog';d.className='modal';d.hidden=true;d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','reassignTitle');d.setAttribute('aria-describedby','reassignText');d.innerHTML='<div class="modal-card reassign-card" tabindex="-1"><span class="eyebrow">TESTU ZATIAK</span><h2 id="reassignTitle"></h2><p id="reassignText"></p><button type="button" id="reassignKeep" class="outline">Ez, utzi dagoen bezala</button><button type="button" id="reassignMove" class="primary"></button></div>';d.addEventListener('click',e=>{if(e.target===d)closeReassign()});document.body.append(d);$('reassignKeep').onclick=closeReassign;return d}

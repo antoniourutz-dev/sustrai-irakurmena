@@ -12,60 +12,57 @@
 <link rel="stylesheet" href="/auth.css?v=20261117-ezabatu">
 <link rel="stylesheet" href="/jokoak/jokoak.css?v=20261122-mintzakats1">
 
+  <link rel="stylesheet" href="/ikasi/hitzbira.css?v=20261214-bat1">
 </head>
-<body class="has-tabbar">
+<body data-hb="games" data-scene="street" class="has-tabbar">
 <a class="skip" href="#pageTitle">Joan edukira</a>
 <header class="site-header">
-<a class="site-brand" href="/" aria-label="HitzBira hasiera"><span class="site-brand-mark" aria-hidden="true">✦</span><span class="site-brand-name">hitz<b>bira</b></span></a>
-<nav class="site-nav" aria-label="Atal nagusiak">
-  <a href="/">Hasiera</a><a href="/azterketak/">Azterketak</a><a href="/gramatika/">Gramatika</a><a href="/ariketak/">Ariketak</a><a href="/jokoak/" aria-current="page">Jokoak</a><a href="/mi-espacio/">Nire espazioa</a>
-</nav>
+  <a class="site-brand" href="/" aria-label="HitzBira hasiera"><span class="site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M18 3v4h-4"/><path d="M8.5 10.5h7"/><path d="M8.5 13.5h4.5"/></svg></span><span class="site-brand-name">hitz<b>bira</b></span></a>
+  <nav class="site-nav" aria-label="Atal nagusiak"><a href="/">Hasiera</a><a href="/azterketak/">Azterketak</a><a href="/gramatika/">Gramatika</a><a href="/ariketak/">Ariketak</a><a href="/jokoak/" aria-current="page">Jokoak</a><a href="/mi-espacio/">Nire espazioa</a></nav>
+  <button type="button" class="hb-trigger" data-hb-action="plan" aria-haspopup="dialog"><span class="hb-ring" aria-hidden="true"></span><span>Nire plana</span></button>
 </header>
 <main class="areas-main">
-<section class="areas-hero">
- <span class="areas-eyebrow">JOLASTU ETA IKASI</span>
- <h1 id="pageTitle">Jokoak</h1>
- <p>Hiru joko, benetako hizkuntza-gaitasuna trebatzeko. Zehaztasuna eta autonomia lehenetsiko ditugu.</p>
-</section>
+<section class="hb-banner" aria-labelledby="pageTitle"><span class="hb-view" aria-hidden="true"></span><span class="hb-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Hondarribia</span><div class="hb-copy"><nav class="hb-crumb" aria-label="Ogi-apurrak"><a href="/">Hasiera</a><span>›</span><span aria-current="page">Jokoak</span></nav><h1 id="pageTitle">Jokoak</h1><p>Lau joko, lau modu euskara lantzeko. Gaur, hitz berriak ala gramatika?</p></div></section>
+<div id="hbContext" class="hb-context" hidden></div>
 <section class="areas-section" aria-labelledby="chooseTitle">
 <h2 id="chooseTitle">Aukeratu jokoa</h2>
+<p class="areas-note">Jokoak probaldian daude. Emaitzak zure praktikarako dira.</p>
 <div class="games-cards">
 <a class="games-card games-card--active" href="/jokoak/gurutzegramak/">
- <span class="game-icon" aria-hidden="true">▦</span><span class="games-kicker">Berria · pilotua</span>
+ <span class="game-icon" aria-hidden="true"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/><path fill="currentColor" d="M10 10h4v4h-4z"/></svg></span><span class="games-kicker">Hiztegia · C1</span>
  <h2>Eguneko gurutzegramak</h2>
- <p>Egunero bi gurutzegrama berri: ikasteko eta Erronka moduan. Pista ordainduak, denbora eta marka pertsonala.</p>
+ <p>Egunero bi gurutzegrama berri: ikasteko eta Erronka moduan. Erabili pistak eta hobetu zure marka.</p>
  <span class="areas-link">Gurutzegrama ireki <span aria-hidden="true">→</span></span>
 </a>
 
 <a class="games-card games-card--active" href="/jokoak/teusk/">
- <span class="game-icon" aria-hidden="true">🎯</span><span class="games-kicker">Erabilgarri · pilotua</span>
+ <span class="game-icon" aria-hidden="true"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 22 2m-5 5V3m0 4h4"/></svg></span><span class="games-kicker">Gramatika · 5 galdera</span>
  <h2>TEUSK · Atarikoa</h2>
  <p>Aukeratu sorta bat edo prestatu galdera-kopuru pertsonalizatua. Landu erantzunak, eta berrikusi hutsegiteak.</p>
  <span class="areas-link">Jokatzen hasi <span aria-hidden="true">→</span></span>
 </a>
 <a class="games-card games-card--active" href="/jokoak/zinok/">
- <span class="game-icon" aria-hidden="true">🔎</span><span class="games-kicker">Erabilgarri · pilotua</span>
- <h2>ZINOK · Sinonimoak</h2><p>Sei maila original: B1, B2, C1, C2, Expert eta Maisu. Sinonimoen erronka eta hitz-bilatzailea.</p>
+ <span class="game-icon" aria-hidden="true"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg></span><span class="games-kicker">Sinonimoak · 10 hitz</span>
+ <h2>ZINOK · Sinonimoak</h2><p>Bilatu esanahi bereko hitzak. Sei maila eta hitz-bilatzailea dituzu aukeran.</p>
  <span class="areas-link">ZINOK probatu <span aria-hidden="true">→</span></span>
 </a>
 <a class="games-card games-card--active" href="/jokoak/mintzakats/">
- <span class="game-icon" aria-hidden="true">⚡</span><span class="games-kicker">Erabilgarri · pilotua</span>
+ <span class="game-icon" aria-hidden="true"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg></span><span class="games-kicker">Gramatika · 20 galdera</span>
  <h2>MINTZAKATS · Eguneko erronka</h2><p>20 galdera egunero, zazpi eguneko zikloa, puntuak, gramatika-pilula eta hutsen berrikuspena.</p>
  <span class="areas-link">Erronka hasi <span aria-hidden="true">→</span></span>
 </a>
 </div></section>
 <aside class="areas-support"><p>Jokoen emaitzak entrenamendurako dira. Ez dira HABEren, IVAPen edo beste erakunde baten nota ofizialak. Eduki bakoitzaren egiaztapen akademikoa argitalpenetik bereizten da.</p></aside>
 </main>
-<footer class="areas-footer">HitzBira · SUSTRAI · Prestakuntza didaktikoa, ez egiaztapen ofiziala</footer>
-<nav class="tabbar" aria-label="Atal nagusiak">
-<a href="/"><span class="tabbar-icon" aria-hidden="true">⌂</span><span>Hasiera</span></a>
-<a href="/azterketak/"><span class="tabbar-icon" aria-hidden="true">◉</span><span>Azterketak</span></a>
-<a href="/gramatika/"><span class="tabbar-icon" aria-hidden="true">▤</span><span>Gramatika</span></a>
-<a href="/ariketak/"><span class="tabbar-icon" aria-hidden="true">☑</span><span>Ariketak</span></a>
-<a href="/jokoak/" aria-current="page"><span class="tabbar-icon" aria-hidden="true">✦</span><span>Jokoak</span></a>
-<a href="/mi-espacio/"><span class="tabbar-icon" aria-hidden="true">♙</span><span>Nire espazioa</span></a>
-</nav>
+<footer class="areas-footer">HitzBira · Euskara ikasteko gunea · Praktikarako materiala</footer>
+<nav class="tabbar" aria-label="Atal nagusiak"><a href="/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Hasiera</span></a><a href="/azterketak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l2 4-6 4-6-4z"/><circle cx="12" cy="15" r="5"/><path d="m10 15 1.4 1.4L14 14"/></svg></span><span>Azterketak</span></a><a href="/gramatika/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg></span><span>Gramatika</span></a><a href="/ariketak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 9 1.5 1.5L12 8m1 2h3M8 15h8"/></svg></span><span>Ariketak</span></a><a href="/jokoak/" aria-current="page"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="11" rx="5"/><path d="M8 10v7m-3.5-3.5h7M16 12h.01M19 15h.01"/></svg></span><span>Jokoak</span></a><a href="/mi-espacio/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Nire espazioa</span></a></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" defer></script>
-<script src="/auth.js?v=20261117-ezabatu" defer></script>
+<script src="/auth.js?v=20261214-bat1" defer></script>
+<script src="/account-kit.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/core.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/ikastaroa.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/audio.js?v=20261214-bat1" defer></script>
+<script src="/ikasi/model.js?v=20261214-bat1" defer></script>
+<script src="/ikasi/plan.js?v=20261214-bat1" defer></script>
 <script src="/pwa.js?v=20261117-ezabatu" defer></script>
 </body></html>

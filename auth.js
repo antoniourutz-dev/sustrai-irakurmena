@@ -100,7 +100,7 @@
    if(!keys.length){notify('Ez dago inportatzeko datu berririk.');return}
    if(!confirm('Nabigatzaile honetako gonbidatu-datuak zure kontura kopiatu nahi dituzu? Ziurtatu datu horiek zureak direla.'))return;
    for(const k of keys){try{storage.setItem(k,raw.getItem(k))}catch{}}
-   await flush();notify(keys.length+' datu-elementu inportatzeko prozesua osatu da.');
+   await flush();window.HBStudy?.reload();notify(keys.length+' datu-elementu inportatzeko prozesua osatu da.');
  }
  function dialogMarkup(){
    const div=document.createElement('div');div.id='sustrai-auth-modal';div.hidden=true;
@@ -232,6 +232,10 @@
    }
  }
  window.SustraiCloud={
+   studyKeys:()=>{
+     if(state.user)return cloudLoaded?[...state.cloud.keys()]:[];
+     try{return Array.from({length:raw.length},(_,i)=>raw.key(i)).filter(isWorkKey);}catch{return [];}
+   },
    canSaveStories:()=>!state.user || (cloudLoaded && !!state.profile?.active),
    storage,headers,client:()=>state.client,profile:()=>state.profile,user:()=>state.user,
    isAdmin:()=>!!state.profile?.admin,flush,importGuestData,openLogin:openDialog,

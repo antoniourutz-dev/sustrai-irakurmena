@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const HIDDEN_KEYS = /^(sustrai-markerbar-pos|sustrai-current-exam|sustrai-client-attempt-|sustrai-reading-last|sustrai-oral-last)/;
+  const HIDDEN_KEYS = /^(sustrai-hitzbira-plana-|sustrai-markerbar-pos|sustrai-current-exam|sustrai-client-attempt-|sustrai-reading-last|sustrai-oral-last)/;
 
   // Basque dates written by hand: many browsers ship no 'eu' locale data and fall back to English.
   const EU_MONTHS = ['urtarrilaren', 'otsailaren', 'martxoaren', 'apirilaren', 'maiatzaren', 'ekainaren',
@@ -141,7 +141,7 @@
   }
 
   function skillLabel(skill) {
-    return ({ reading: 'Irakurmena', writing: 'Idazmena', speaking: 'Ahozkoa', other: 'Besteak' })[skill] || 'Besteak';
+    return ({ reading: 'Irakurmena', writing: 'Idazmena', speaking: 'Mintzamena', other: 'Besteak' })[skill] || 'Besteak';
   }
 
   function previewValue(meta, valueText) {

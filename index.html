@@ -27,12 +27,14 @@
   <link rel="stylesheet" href="/auth.css?v=20261117-ezabatu">
   <link rel="stylesheet" href="/hitzbira.css?v=20261117-ezabatu">
   <link rel="stylesheet" href="/start.css?v=20261214-getaria2">
+  <link rel="stylesheet" href="/ikasi/hitzbira.css?v=20261214-bat1">
 </head>
-<body class="has-tabbar home-page">
+<body data-hb="home" data-scene="port" class="has-tabbar home-page">
   <a class="skip" href="#pageTitle">Joan edukira</a>
   <header class="site-header">
   <a class="site-brand" href="/" aria-label="HitzBira hasiera"><span class="site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M18 3v4h-4"/><path d="M8.5 10.5h7"/><path d="M8.5 13.5h4.5"/></svg></span><span class="site-brand-name">hitz<b>bira</b></span></a>
   <nav class="site-nav" aria-label="Atal nagusiak"><a href="/" aria-current="page">Hasiera</a><a href="/azterketak/">Azterketak</a><a href="/gramatika/">Gramatika</a><a href="/ariketak/">Ariketak</a><a href="/jokoak/">Jokoak</a><a href="/mi-espacio/">Nire espazioa</a></nav>
+  <button type="button" class="hb-trigger" data-hb-action="plan" aria-haspopup="dialog"><span class="hb-ring" aria-hidden="true"></span><span>Nire plana</span></button>
 </header>
 
   <svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="ic-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></symbol><symbol id="ic-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol><symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol><symbol id="ic-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="ic-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></symbol><symbol id="ic-fire" viewBox="0 0 24 24"><path d="M13 2C14 9 6 9 9 14c-3-1-3-3-4-4-4 8 2 12 7 12s9-4 8-10c-1-4-4-8-7-10Z" fill="#ff6539" stroke="#e74919"/><path d="M13 12c0 3-5 4-4 7 1 3 6 3 7 0 1-3-2-6-3-7Z" fill="#ffcf51" stroke="none"/></symbol><symbol id="ic-save" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></symbol><symbol id="ic-loop" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.5 8.5 0 1 1 2 7"/><path d="M13 8v5l3 1"/></symbol><symbol id="ic-cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol><symbol id="ic-play" viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3l13 8q1 1 0 2L8 21q-2 1-2-1Z" stroke="none" fill="currentColor"/></symbol><symbol id="ic-levels" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4" stroke-width="2.7"/></symbol><symbol id="ic-sun" viewBox="0 0 24 24"><path stroke="#ff6338" stroke-width="3.3" d="M4 10 5 3m5 10 6-7m-2 13 8-1"/></symbol><symbol id="ic-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13 0q3 3 0 6m3-9q6 6 0 12"/></symbol><symbol id="ic-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></symbol><symbol id="ic-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol><symbol id="ic-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol></svg>
@@ -40,13 +42,14 @@
     <div class="welcome">
       <h1 id="pageTitle">Kaixo<span id="studentName"></span>!<svg aria-hidden="true" class="i i-sun"><use href="#ic-sun"/></svg></h1>
       <div class="tools" aria-label="Nire ikaskuntza" role="group">
-        <button data-go="activity"><svg aria-hidden="true" class="i i-fire"><use href="#ic-fire"/></svg><span id="days">0 egun</span></button>
+        <button data-hb-action="plan" aria-label="Nire plana eta bolada"><svg aria-hidden="true" class="i i-fire"><use href="#ic-fire"/></svg><span id="days">0 egun</span></button>
         <button data-go="words"><svg aria-hidden="true" class="i i-save"><use href="#ic-save"/></svg><span>Nire hitzak</span><strong id="wordCount" hidden></strong></button>
-        <button data-go="level" aria-label="Aukeratu istorioen maila"><svg aria-hidden="true" class="i i-levels"><use href="#ic-levels"/></svg><b id="level">B2</b><svg aria-hidden="true" class="i i-down"><use href="#ic-down"/></svg></button>
+        <button data-hb-action="settings" aria-label="Nire ikasketa-plana"><svg aria-hidden="true" class="i i-levels"><use href="#ic-levels"/></svg><b id="level">B2</b><svg aria-hidden="true" class="i i-down"><use href="#ic-down"/></svg></button>
       </div>
     </div>
 
     <p id="storageAlert" role="status" hidden>Ezin da aurrerapena gorde. Saio honetan praktika dezakezu. Saiatu berriro konexioa berreskuratzean.</p>
+    <div id="hbContext" class="hb-context" hidden></div>
     <section class="postcard" aria-labelledby="chapterTitle">
       <div class="intro">
         <div class="eyebrow"><svg aria-hidden="true" class="i i-book"><use href="#ic-book"/></svg> <span>Gaurko istorioa</span><span class="divider"></span><span id="chapter">1 / 6</span></div>
@@ -68,7 +71,7 @@
         <a class="category" href="/azterketak/"><span class="art art-0" aria-hidden="true"></span><svg aria-hidden="true" class="i i-arrow"><use href="#ic-arrow"/></svg><h3>Azterketak</h3><span>HABE eta IVAPeko probak</span></a>
         <a class="category" href="/gramatika/"><span class="art art-1" aria-hidden="true"></span><svg aria-hidden="true" class="i i-arrow"><use href="#ic-arrow"/></svg><h3>Gramatika</h3><span>Azalpenak eta adibideak</span></a>
         <a class="category" href="/ariketak/"><span class="art art-2" aria-hidden="true"></span><svg aria-hidden="true" class="i i-arrow"><use href="#ic-arrow"/></svg><h3>Ariketak</h3><span>Praktika mailaz maila</span></a>
-        <a class="category" href="/jokoak/"><span class="art art-3" aria-hidden="true"></span><svg aria-hidden="true" class="i i-arrow"><use href="#ic-arrow"/></svg><h3>Jokoak</h3><span>Hitzak eta erronkak</span></a>
+        <a class="category" href="/jokoak/"><span class="art art-3" aria-hidden="true"></span><svg aria-hidden="true" class="i i-arrow"><use href="#ic-arrow"/></svg><h3>Jokoak</h3><span>Lau joko eta erronkak</span></a>
       </nav>
     </section>
 
@@ -102,15 +105,21 @@
     </section>
   </main>
 
-  <dialog id="reader" aria-labelledby="readerTitle"></dialog>
+  <dialog id="reader" aria-label="Istorioak"></dialog>
   <footer class="home-footer">HitzBira · Euskara ikasteko gunea</footer>
   <nav class="tabbar" aria-label="Atal nagusiak"><a href="/" aria-current="page"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Hasiera</span></a><a href="/azterketak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l2 4-6 4-6-4z"/><circle cx="12" cy="15" r="5"/><path d="m10 15 1.4 1.4L14 14"/></svg></span><span>Azterketak</span></a><a href="/gramatika/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg></span><span>Gramatika</span></a><a href="/ariketak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 9 1.5 1.5L12 8m1 2h3M8 15h8"/></svg></span><span>Ariketak</span></a><a href="/jokoak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="11" rx="5"/><path d="M8 10v7m-3.5-3.5h7M16 12h.01M19 15h.01"/></svg></span><span>Jokoak</span></a><a href="/mi-espacio/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Nire espazioa</span></a></nav>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" defer></script>
-  <script src="/auth.js?v=20261214-getaria2" defer></script>
-  <script src="/istorioak/ikastaroa.js?v=20261214-getaria2" defer></script>
-  <script src="/istorioak/core.js?v=20261214-getaria2" defer></script>
-  <script src="/istorioak/audio.js?v=20261214-getaria2" defer></script>
-  <script src="/home.js?v=20261214-getaria2" defer></script>
+  <script src="/auth.js?v=20261214-bat1" defer></script>
+<script src="/account-kit.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/core.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/ikastaroa.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/audio.js?v=20261214-bat1" defer></script>
+<script src="/ikasi/model.js?v=20261214-bat1" defer></script>
+<script src="/ikasi/plan.js?v=20261214-bat1" defer></script>
+  
+  
+  
+  <script src="/home.js?v=20261214-bat1" defer></script>
   <script src="/pwa.js?v=20261117-ezabatu" defer></script>
 </body>
 </html>

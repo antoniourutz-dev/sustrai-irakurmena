@@ -536,7 +536,7 @@
         if(await saveProgress(code,{
           practiced_at:new Date().toISOString(),
           practice_attempts:(own(code).practice_attempts||0)+Math.max(info.prompts.length,tries)
-        })){state.step=3;renderLesson();say(hasAccount()?'Praktika orientagarria hodeian gordeta.':'Praktika probatuta; ez da hodeian gordetzen.');}
+        })){window.HBStudy?.finish('grammar');state.step=3;renderLesson();say(hasAccount()?'Praktika orientagarria hodeian gordeta.':'Praktika probatuta; ez da hodeian gordetzen.');}
       }));
     }else addP(root,'Aukera bakoitzak azalpen propioa du. Kontuan hartu arrazoiak, ez aukera-zenbakiak bakarrik.','b2-footnote');
   }
@@ -569,6 +569,7 @@
       if(value.length<50){say('Adibidea eta arrazoibidea azaltzeko, idatzi gutxienez 50 karaktere.',true);text.focus();return;}
       const iso = new Date().toISOString();
       if (await saveWrittenWork(code,value,'transfer')) {
+        window.HBStudy?.finish('grammar');
         renderLesson(); say(hasAccount()?'Ekoizpena hodeian gordeta. Ez da zuzenketa automatikoa egin.':'Ekoizpena saio honetako memorian dago; ez da hodeian gordetzen.');
       }
     }));
@@ -589,6 +590,7 @@
           const answer=note.value.trim();
           if(answer.length<45){say('Garatu geroko ekoizpena gutxienez 45 karakteretan.',true);note.focus();return;}
           if(await saveWrittenWork(code,answer,'delayed')){
+            window.HBStudy?.finish('grammar');
             renderLesson();say(hasAccount()?'Atzeratutako berrikuspena hodeian gordeta.':'Geroko berrikuspena saio honetan soilik markatuta.');
           }
         }));

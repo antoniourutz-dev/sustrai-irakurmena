@@ -188,8 +188,9 @@ async function start() {
         }
       } catch {}
     }
-    if (requested) selectExam(requested);
-    else if ($('orgFilter').value !== 'SUSTRAI') selectExam(exams[0]);
+    const pool=filtered();
+    if (pool.includes(requested)) selectExam(requested);
+    else if (pool.length && $('orgFilter').value !== 'SUSTRAI') selectExam(pool[0]);
   } catch (error) {
     $('examList').setAttribute('aria-busy', 'false');
     $('examList').textContent = error.message || 'Ezin izan da kargatu.';

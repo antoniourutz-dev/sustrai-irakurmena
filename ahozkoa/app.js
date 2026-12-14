@@ -260,7 +260,16 @@ async function init(){await window.SustraiCloud.ready;
  glossaryKit=window.SustraiStudy?.glossary({root:$('glossaryPanel'),key:()=>selected&&mode!=='simulation'?'sustrai-glossary:speaking:'+selected.slug:null,notify:show});
  $('orgFilter').onchange=renderCatalog;$('kindFilter').onchange=renderCatalog;$('search').oninput=renderCatalog;
  $('trainMode').onclick=()=>setMode('training');$('simulateMode').onclick=()=>setMode('simulation');
- for(const k of KEYS)$(k).addEventListener('input',saveState);
+ const touched=new Map();
+ for(const k of KEYS)$(k).addEventListener('input',()=>{
+   saveState();
+   const key=storageKey();
+   if(!key)return;
+   const edited=touched.get(key)||new Set();
+   edited.add(k);
+   touched.set(key,edited);
+   if([...edited].filter(id=>$(id).value.trim()).length>=2)window.HBStudy?.finish('speaking');
+ });
  $('reviewChecks').addEventListener('change',saveState);
  $('copyNotes').onclick=copyNotes;$('clearNotes').onclick=clearNotes;
  for(const k of ['prep','speak']){$(k+'Start').onclick=()=>startTimer(k);$(k+'Reset').onclick=()=>resetTimer(k)}
@@ -288,7 +297,12 @@ async function init(){await window.SustraiCloud.ready;
   if(!tasks.length)throw new Error('Ahozko atazarik ez da eskuragarri.');
   const params=new URLSearchParams(location.search),requested=params.get('ataza');
   let last=null;try{last=sessionStorage.getItem('sustrai-oral-last')}catch{}
-  choose(tasks.some(t=>t.slug===requested)?requested:(tasks.some(t=>t.slug===last)?last:tasks[0].slug),false);
+  const org=new URLSearchParams(location.search).get('org');
+    const matches=tasks.filter(t=>t.org_code===org);
+    if(matches.length)$('orgFilter').value=org;
+    const pool=matches.length?matches:tasks;
+    const startSlug=pool.find(t=>t.slug===requested)?.slug||pool.find(t=>t.slug===last)?.slug||pool[0].slug;
+    choose(startSlug,false);
   if(params.get('mode')==='simulation')setMode('simulation');
   window.SustraiStage?.init({breakpoint:900,open:slug=>{choose(slug,false);return selected?.slug===slug},title:()=>selected?.title_eu||''});
  }catch(error){$('taskList').setAttribute('aria-busy','false');$('taskList').textContent=error.message;show('Ahozko atazak ezin izan dira kargatu.');console.error(error)}

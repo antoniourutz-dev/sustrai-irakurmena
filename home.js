@@ -37,9 +37,9 @@
     const r = route();
     const ch = Getaria[r.i];
     const count = due().length;
-    $('days').textContent = Bidaia.streak(state) + ' egun';
+    $('days').textContent = (window.HBStudy?.streak() ?? Bidaia.streak(state)) + ' egun';
     $('level').textContent = state.level;
-    $('level').parentElement.setAttribute('aria-label', state.level + ' · Aukeratu istorioen maila');
+    $('level').parentElement.setAttribute('aria-label', state.level + ' · Nire ikasketa-plana');
     $('wordCount').hidden = !state.words.length;
     $('wordCount').textContent = state.words.length;
     $('chapterTitle').textContent = ch.title;
@@ -78,6 +78,7 @@
     Ahotsa.release();
     dialog.innerHTML = `<div class="reader-bar"><div class="eyebrow">${icon('book')} ${tag}</div>${button('close',icon('cross'),'','aria-label="Itxi"')}</div>
       <div class="reader-body">${progress}<h2 id="readerTitle" tabindex="-1">${title}</h2>${html}</div>`;
+    dialog.setAttribute('aria-labelledby','readerTitle');
     if (!dialog.open) dialog.showModal();
     Ahotsa.update();
     dialog.scrollTop = 0;
@@ -237,14 +238,15 @@
     draft = '';
     Bidaia.complete(state);
     save();
+    window.HBStudy?.finish('story',{correct:3-misses,total:3});
     screen(state.level+' · '+(id+1)+'. atala',r.done.length===6?'Misterioa argitu duzu!':'Atala osatu duzu!',
       `<p class="story" id="passage">${ch.ending}</p>${listen('passage')}
        <blockquote id="yourVerse" hidden></blockquote>
        <div class="outside">${challenge(id)}</div>
        <p>${3-misses} / 3 lehen saiakeran. ${misses ? 'Berrikusi zalantzak beste behin.' : 'Bihar hiru galderak berrikusteko aukera izango duzu.'}</p>
        <h3>Gorde zure hitzak</h3>${ch.words.map((_,i)=>wordRow(3*id+i)).join('')}
-       <div class="actions">${due().length?button('review',icon('loop')+' Berrikusi ('+due().length+')'):''}${button('chapters','Atal guztiak')}</div>
-       ${foot(r.done.length===6 ? cta('activity','Nire aurrerapena') : cta('story','Hurrengo atala'),button('close','Hasiera'))}`);
+       <div class="actions">${due().length?button('review',icon('loop')+' Berrikusi ('+due().length+')'):''}${button('chapters','Atal guztiak')}${button('studyPlan','Nire plana →')}</div>
+       ${foot(r.done.length===6 ? cta('activity','Nire aurrerapena') : cta('story','Hurrengo atala'),button('studyPlan','Nire plana →'),button('close','Hasiera'))}`);
     if (verse) {
       $('yourVerse').textContent = 'Zure lerroa · '+verse;
       $('yourVerse').hidden = false;
@@ -260,10 +262,11 @@
     const flash = type==='flash';
     const heading = flash ? 'Nire hitzak' : state.level+' · Berrikuspena';
     if (index >= list.length) {
+      if(list.length)window.HBStudy?.finish(flash?'flash':'review',{correct:hits,total:list.length});
       screen(heading,'Saioa amaitu duzu',
         `<p>${hits} / ${list.length} lehen saiakeran.</p>
          <p>${flash ? 'Erabili hitz hauetako bat gaur norbaitekin hitz egitean.' : due().length ? 'Zalantzak berriro landu ditzakezu orain.' : 'Gaurko galdera guztiak berrikusi dituzu.'}</p>
-         ${foot(!flash && due().length ? cta('review','Berrikusi') : cta('story','Istoriora joan'),button('close','Hasiera'))}`);
+         ${foot(!flash && due().length ? cta('review','Berrikusi') : cta('story','Istoriora joan'),button('studyPlan','Nire plana →'),button('close','Hasiera'))}`);
       return;
     }
     quiz.tried = false;
@@ -321,9 +324,10 @@
     const n = Number(parameter);
     const r = route();
     switch (page) {
+      case 'studyPlan': dialog.close(); window.HBStudy?.open(); break;
       case 'close': dialog.close(); break;
       case 'level': chooseLevel(); break;
-      case 'pick': state.level=Bidaia.levels[n]; draft=''; save(); dialog.close(); break;
+      case 'pick': state.level=Bidaia.levels[n]; draft=''; save(); window.HBStudy?.level(state.level); dialog.close(); break;
       case 'activity': activity(); break;
       case 'meaning':
         $('translation').hidden = !$('translation').hidden;
@@ -403,10 +407,15 @@
     store = cloud?.storage || localStorage;
     state = Bidaia.load(persistent ? store.getItem(Bidaia.key) : null);
   } catch { persistent=false; state=Bidaia.load(null); }
+  window.hbSetStoryLevel=level=>{
+    if(persistent)state=Bidaia.load(store.getItem(Bidaia.key));
+    if(state.level!==level){state.level=level;draft='';save();}
+    else refresh();
+  };
   refresh();
   main.removeAttribute('aria-busy');
   main.querySelectorAll('[data-go]').forEach(b=>b.disabled=false);
-  dialog.addEventListener('close', () => { Ahotsa.release(); dialog.replaceChildren(); cloud?.flush(); });
+  dialog.addEventListener('close', () => { Ahotsa.release(); dialog.replaceChildren(); window.HBStudy?.update(); cloud?.flush(); });
   for (const root of [main,dialog]) root.addEventListener('click', event => {
     const target = event.target.closest('button[data-go]');
     if (target && !target.disabled) go(target.dataset.go,target);

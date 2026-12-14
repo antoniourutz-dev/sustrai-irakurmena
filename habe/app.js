@@ -352,6 +352,8 @@ async function finishExam(){
      const s=score(),k='sustrai-habe-'+e.id+'-attempts',arr=read(k,[]);
      arr.push({at:new Date().toISOString(),key:clientAttemptKey(),time:t.elapsed,score:s.points,correct:s.ok,mode:requestedMode(),sheet:window.SustraiAttempts.sheetOf(attemptParts(),answers,(index,n,letter)=>srIsCorrect(e.items[index],n,letter))});
      save(k,arr.slice(-40));
+     const measured=resultData();
+     if(measured.correct+measured.wrong>=3)window.HBStudy?.finish('reading',{correct:measured.correct,total:measured.total});
    }
    setFocusMode(false);$('grade').hidden=false;showSummary();updateTimer();
  }catch(error){console.error(error);toast('Ezin izan da zuzendu: saiatu berriro')}
@@ -373,7 +375,16 @@ function pickExam(n){examIndex=n;part=0;current=task().r[0];graded={};lastSelect
 function pickPart(n){part=n;current=task().r[0];lastSelection=[];render(true);setView('reading')}
 function pickQuestion(n){current=n;renderQuestion();setView('questions')}
 function step(n){current=Math.max(task().r[0],Math.min(task().r[1],current+n));renderQuestion()}
-function choose(letter){let a=answers();a[current]=letter;save(answerKey(),a);renderQuestion();renderPassage(false);renderTabs();renderProgress()}
+const hbAnswers=new Map();
+function choose(letter){let a=answers();const isNew=!a[current];a[current]=letter;save(answerKey(),a);
+ if(isNew){
+   const key=exam().id+'-'+requestedMode(),seen=hbAnswers.get(key)||new Set();
+   const before=seen.size;
+   seen.add(part+'-'+current);
+   hbAnswers.set(key,seen);
+   if(before===2&&seen.size===3)window.HBStudy?.finish('reading');
+ }
+ renderQuestion();renderPassage(false);renderTabs();renderProgress()}
 function clearPart(){if(!confirm("Ariketa honetako erantzunak garbitu?"))return;window.SustraiCloud.storage.removeItem(answerKey());graded[part]=false;render(false);toast("Erantzunak garbituta")}
 function renderProgress(){let c=answered();$('progressLabel').textContent=c+'/30 erantzunda';$('trackfill').style.width=(100*c/30)+'%';$('progress').setAttribute('aria-valuenow',String(c));$('progress').setAttribute('aria-valuetext',c+' galdera erantzunda, 30etik')}
 function renderTabs(){const names=["Ulermena","Ulermena","Hutsuneak","Baliokideak"];$('tabs').innerHTML=exam().items.map((it,i)=>{let a=answers(i),done=Object.keys(a).filter(n=>+n>=it.r[0]&&+n<=it.r[1]&&a[n]).length;return '<button data-part="'+i+'" class="tab '+(i===part?'active':'')+'" aria-pressed="'+(i===part)+'">'+(i+1)+'. '+names[i]+' <small>'+done+'/'+count(it)+'</small></button>'}).join('');document.querySelectorAll('[data-part]').forEach(el=>el.onclick=()=>pickPart(+el.dataset.part))}

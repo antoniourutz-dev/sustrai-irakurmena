@@ -18,14 +18,16 @@
   <link rel="stylesheet" href="/auth.css?v=20261117-ezabatu">
 <link rel="stylesheet" href="/admin/admin.css?v=20261121-aditzak-triage1">
 <link rel="stylesheet" href="/mi-espacio/space.css?v=20261117-ezabatu">
-<link rel="stylesheet" href="/hitzbira.css?v=20261117-ezabatu"></head>
-<body class="has-tabbar">
+<link rel="stylesheet" href="/hitzbira.css?v=20261117-ezabatu">  <link rel="stylesheet" href="/ikasi/hitzbira.css?v=20261214-bat1">
+</head>
+<body data-hb="admin" data-scene="port" class="has-tabbar">
 <header class="site-header">
-  <a class="site-brand" href="/" aria-label="HitzBira hasiera"><span class="site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M18 3v4h-4"/><path d="M8.5 10.5h7"/><path d="M8.5 13.5h4.5"/></svg></span><span class="site-brand-name">hitz<b>bira</b></span><span class="site-brand-level">C1</span></a>
+  <a class="site-brand" href="/" aria-label="HitzBira hasiera"><span class="site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M18 3v4h-4"/><path d="M8.5 10.5h7"/><path d="M8.5 13.5h4.5"/></svg></span><span class="site-brand-name">hitz<b>bira</b></span></a>
   <nav class="site-nav" aria-label="Atal nagusiak"><a href="/">Hasiera</a><a href="/azterketak/">Azterketak</a><a href="/gramatika/">Gramatika</a><a href="/ariketak/">Ariketak</a><a href="/jokoak/">Jokoak</a><a href="/mi-espacio/">Nire espazioa</a></nav>
+  <button type="button" class="hb-trigger" data-hb-action="plan" aria-haspopup="dialog"><span class="hb-ring" aria-hidden="true"></span><span>Nire plana</span></button>
 </header>
 <main id="adminApp" class="admin-layout" aria-busy="true">
- <section class="intro">
+ <section class="intro hb-banner"><span class="hb-view" aria-hidden="true"></span><span class="hb-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Getaria</span>
    <div><p class="eyebrow">HitzBira · IKASLEEN KUDEAKETA</p><h1>Administrazio panela</h1>
    <p>Ikasleen aurrerapena irakurri, lanak berrikusi eta edukien sarbidea doitu.</p></div>
    <p class="status" id="status" role="status" aria-live="polite">Saioa egiaztatzen…</p>
@@ -102,7 +104,7 @@
      <div class="work-filters" role="group" aria-label="Lan mota">
        <button type="button" class="chip active" data-filter="all">Denak</button>
        <button type="button" class="chip" data-filter="writing">Idazmena</button>
-       <button type="button" class="chip" data-filter="speaking">Ahozkoa</button>
+       <button type="button" class="chip" data-filter="speaking">Mintzamena</button>
        <button type="button" class="chip" data-filter="reading">Irakurmena</button>
      </div>
      <div id="works" class="works"></div>
@@ -117,7 +119,7 @@
    <div id="contentKinds" class="material-kinds" role="group" aria-label="Arloa">
     <button type="button" data-kind="reading">Irakurmena <small></small></button>
     <button type="button" data-kind="writing">Idazmena <small></small></button>
-    <button type="button" data-kind="speaking">Ahozkoa <small></small></button>
+    <button type="button" data-kind="speaking">Mintzamena <small></small></button>
    </div>
    <div class="material-filters">
     <label for="contentSearch">Bilatu<input id="contentSearch" type="search" placeholder="Azterketa, gaia edo urtea"></label>
@@ -139,8 +141,14 @@
 </main>
 <nav class="tabbar" aria-label="Atal nagusiak"><a href="/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Hasiera</span></a><a href="/azterketak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l2 4-6 4-6-4z"/><circle cx="12" cy="15" r="5"/><path d="m10 15 1.4 1.4L14 14"/></svg></span><span>Azterketak</span></a><a href="/gramatika/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg></span><span>Gramatika</span></a><a href="/ariketak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 9 1.5 1.5L12 8m1 2h3M8 15h8"/></svg></span><span>Ariketak</span></a><a href="/jokoak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="11" rx="5"/><path d="M8 10v7m-3.5-3.5h7M16 12h.01M19 15h.01"/></svg></span><span>Jokoak</span></a><a href="/mi-espacio/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Nire espazioa</span></a></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" defer></script>
-<script src="/auth.js?v=20261117-ezabatu" defer></script>
-<script src="/account-kit.js?v=20261117-ezabatu" defer></script>
+<script src="/auth.js?v=20261214-bat1" defer></script>
+<script src="/account-kit.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/core.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/ikastaroa.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/audio.js?v=20261214-bat1" defer></script>
+<script src="/ikasi/model.js?v=20261214-bat1" defer></script>
+<script src="/ikasi/plan.js?v=20261214-bat1" defer></script>
+
 <script src="/admin/admin.js?v=20261121-aditzak-triage1" defer></script>
 <script src="/pwa.js?v=20261117-ezabatu" defer></script>
 </body>

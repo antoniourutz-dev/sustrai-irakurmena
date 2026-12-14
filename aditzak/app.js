@@ -425,6 +425,7 @@
       for (const el of $('items').querySelectorAll('input,textarea')) {
         if(!el.closest('.ad-finding'))el.disabled=true;
       }
+      window.HBStudy?.finish('practice');
       saveNotice('Gordeta: ' + selected.length + ' erantzun. Zuzenketa eskatzen…');
       await loadProgress();
       try { await gradeAttempt(); }

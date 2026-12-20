@@ -54,9 +54,10 @@ try{
  await p.locator('#draft').fill('Ura');await p.reload();await p.locator('#reply .reply').waitFor();assert.equal(await p.locator('#draft').inputValue(),'Ura');await click('compare');await click('complete');
  await at('scene/16','.option');await click('pick');await click('next');await click('reveal');await sized();
  const piece=async i=>p.locator('[data-act=chunk][data-val="'+i+'"]').click();
- for (const i of [1,0,2,3,4])await piece(i);
+ const ids=Array.from({length:await p.locator('[data-act=chunk]').count()},(_,i)=>i);
+ assert(ids.length>2);for (const i of ids.slice().reverse())await piece(i);
  await click('checkOrder');await p.locator('#diff b').waitFor();
- for (const i of [0,1,2,3,4])await piece(i);
+ for (const i of ids)await piece(i);
  await click('checkOrder');await click('citySay');await p.locator('#draft').fill('Ez dakigu benetan.');await click('compare');
  await p.reload();await p.locator('#reply .reply').waitFor();await p.locator('#draft').fill('Argazkia ez da nahikoa.');await click('compare');await click('complete');
  await p.locator('a[href="#scene/17"]').waitFor();await at('city','progress');assert.equal(await p.locator('progress').getAttribute('value'),'1');

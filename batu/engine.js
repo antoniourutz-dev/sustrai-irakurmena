@@ -13,19 +13,19 @@ const Batu = (() => {
    const q=lv===0?[m[1],m[2],m[3],m[4],m[5]]:lv>=4?h:[c.question,...c.answers,c.why];
    const body=lv===0?m[0]:c.story;
    return [
-     choice('r.'+index+'.'+lv,q[0],q[1],q.slice(2,4),q[4],{context:body,translation:lv===0?m[5]:c.es,type:'reading',name:c.title}),
-     choice('f.'+index+'.'+lv,g.line,g.answers[0],g.answers.slice(1),g.tip,{help:g.cue,translation:g.translation,type:'grammar',next:g.next,name:g.topic})
+     choice('r.'+index+'.'+lv,q[0],q[1],q.slice(2,4),q[4],{context:body,translation:lv===0?m[5]:'',type:'reading',name:c.title}),
+     choice('f.'+index+'.'+lv,g.line,g.answers[0],g.answers.slice(1),g.tip,{help:g.cue,type:'grammar',next:g.next,name:g.topic})
    ];
  }
  function caseItems(org,unit){
    return unit.slice(2,5).map(([prompt,answer,x,y,why],i)=>choice('az.'+org+'.'+i,prompt,answer,[x,y],why,{name:unit[0],context:unit[1],type:'reading'}));
  }
  function city(row,n){
-   const [name,context,phrase,wrong,why,reply,second,es]=row;
+   const [name,context,phrase,wrong,why,reply,second,mission]=row;
    const answer=phrase.match(/\[([^\]]+)\]/)[1],pieces=phrase.replace(/[\[\]]/g,'').split('|');
    const prompt=phrase.replaceAll('|',' ').replace('['+answer+']','_____');
    const q=choice('ga.'+n,prompt,answer,wrong.split('|'),why,{name,context,type:'grammar'});
-   return {name,context,q,pieces,model:pieces.join(' '),reply,second,es}
+   return {name,context,q,pieces,model:pieces.join(' '),reply,second,mission}
  }
  const parseOptions=raw=>{
    const lines=cleanMD(raw).split('\n').map(l=>l.trim().replace(/^[-•]\s*/,'')).filter(Boolean);

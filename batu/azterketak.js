@@ -102,7 +102,7 @@ const Saiakerak=Object.freeze({
  ],
  "EOI": [
   "Goizez ezin",
-  "Horario de verano. De lunes a viernes de 08:00 a 14:00. El martes también de 18:00 a 20:00. La exposición es de acceso libre. Para el taller hay que reservar por teléfono. Tu amiga trabaja todas las mañanas y te propone ir al taller el miércoles por la tarde.",
+  "Udako ordutegia. Astelehenetik ostiralera 08:00etatik 14:00etara. Asteartean 18:00etatik 20:00etara ere bai. Erakusketarako sarrera librea da. Tailerrerako telefonoz erreserbatu behar da. Zure lagunak goizero egiten du lan eta asteazken arratsaldean tailerrera joatea proposatu dizu.",
   [
    "Zer aukera eskainiko diozu lagunari?",
    "Astearte arratsaldean joatea.",
@@ -126,7 +126,7 @@ const Saiakerak=Object.freeze({
   ],
   "Azaldu aukera egokia zure lagunari, jatorrizko oharra hitzez hitz itzuli gabe.",
   "Eta tailerrera joan beharrean erakusketa ikusi nahi badut?",
-  "Erakusketa libre da. Ez duzu horretarako deitu behar. Arratsaldez asteartean bakarrik joan gaitezke.",
+  "Erakusketarako sarrera librea da. Ez duzu horretarako deitu behar. Arratsaldez asteartean bakarrik joan gaitezke.",
   [
    "Hartzailearen ordutegia errespetatu dut",
    "Bi jardueren baldintzak bereizi ditut",

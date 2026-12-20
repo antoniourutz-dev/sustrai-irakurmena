@@ -96,16 +96,16 @@ const media=[
 const levels=['A1','A2','B1','B2','C1','C2'];
 // The same encounter, six distinct jobs. Lower levels get shorter input, not a shorter timer alone.
 const mini=[
- ['Ane portuan dago. Bankuan gutun-azal urdin bat dago. Barruan argazki erdi bat dago.','Zein koloretakoa da gutun-azala?','Urdina','Gorria','Beltza','Urdin bat → uno azul.','Kaixo, Ane! Hau zurea da?'],
- ['Mutikoak koilara bat du eskuan. Hiru kolpe jo ditu. Aitonari deitu nahi dio.','Zer du eskuan?','Koilara bat','Argazki bat','Giltza bat','Koilara → cuchara.','Kaixo! Non dago aitona?'],
- ['Ane eta biok bidean gaude. Lainoa dago. Ez dugu itsasargia ikusten.','Zer dago bidean?','Lainoa','Txakur bat','Auto bat','Lainoa → niebla.','Non dago itsasargia?'],
- ['Aneren ama kaian dago. Argazkiaren beste erdia dauka.','Nork dauka beste erdia?','Aneren amak','Joxek','Anek','Ama → madre. Nork? Amak.','Hau da beste erdia?'],
- ['Zazpiak dira. Zortzietan plazan abestuko dugu.','Non abestuko dugu?','Plazan','Etxean','Itsasoan','Plazan → en la plaza.','Zortzietan, plazan. Ados?'],
- ['Joxe eta Aneren ama plazan daude. Elkarrekin abesten dute. Orain zure txanda da.','Zer egiten dute?','Abestu','Igeri egin','Lo egin','Abestu → cantar.','Nik ere abestu nahi dut!']
+ ['Ane portuan dago. Bankuan gutun-azal urdin bat dago. Barruan argazki erdi bat dago.','Zein koloretakoa da gutun-azala?','Urdina','Gorria','Beltza','Urdina da gutun-azala. Zer koloretakoa da itsasoa?','Kaixo, Ane! Hau zurea da?'],
+ ['Mutikoak koilara bat du eskuan. Hiru kolpe jo ditu. Aitonari deitu nahi dio.','Zer du eskuan?','Koilara bat','Argazki bat','Giltza bat','Zopa jateko tresna da koilara.','Kaixo! Non dago aitona?'],
+ ['Ane eta biok bidean gaude. Lainoa dago. Ez dugu itsasargia ikusten.','Zer dago bidean?','Lainoa','Txakur bat','Auto bat','Lainoa dagoenean, ez da urrutira ondo ikusten.','Non dago itsasargia?'],
+ ['Aneren ama kaian dago. Argazkiaren beste erdia dauka.','Nork dauka beste erdia?','Aneren amak','Joxek','Anek','Nor? Ama. Nork? Amak.','Hau da beste erdia?'],
+ ['Zazpiak dira. Zortzietan plazan abestuko dugu.','Non abestuko dugu?','Plazan','Etxean','Itsasoan','Non? Plazan. Nora? Plazara.','Zortzietan, plazan. Ados?'],
+ ['Joxe eta Aneren ama plazan daude. Elkarrekin abesten dute. Orain zure txanda da.','Zer egiten dute?','Abestu','Igeri egin','Lo egin','Abestu eta kantatu esanahi bereko aditzak dira.','Nik ere abestu nahi dut!']
 ];
 const angles=[
- ['Pista bat eskatu','Identifica un objeto y pide ayuda.','Kaixo! … Non dago …?','Agurtu eta galdera bat egin.'],
- ['Laguna gidatu','Dile a una amiga dónde estás y qué acaba de pasar.','Hemen nago, … aurrean. Duela gutxi …','Esan non zauden eta zer gertatu den.'],
+ ['Pista bat eskatu','Esan zer aurkitu duzun eta eskatu laguntza.','Kaixo! … Non dago …?','Agurtu eta galdera bat egin.'],
+ ['Laguna gidatu','Esan lagun bati non zauden eta zer gertatu berri den.','Hemen nago, … aurrean. Duela gutxi …','Esan non zauden eta zer gertatu den.'],
  ['Gertatutakoa kontatu','Kontatu zer gertatu den eta eskatu entzuleari laguntza.','Hasieran … Gero … Horregatik …','Lotu bi gertaera eta itxi galdera batekin.'],
  ['Bi aukera alderatu','Alderatu bi aukera, hautatu bat eta erantzun zalantza bati.','Alde batetik … Bestetik … Nik, hala ere, …','Eman hautatzeko irizpide bat eta erantzun objekzioari.'],
  ['Irratiko kronika','Egin kronika labur bat. Bereizi ikusitakoa, entzundakoa eta oraindik argitu gabe dagoena.','Lekukoaren arabera, … Dena den, ezin da ziurtatu …','Adierazi informazioaren jatorria eta saihestu egiaztatu gabeko baieztapenak.'],
@@ -129,8 +129,8 @@ const shift=[
 ];
 // A prompt, a plausible response, a new turn and a way to check the second response.
 const talk=[
- ['Kafetegian','Egun on! Zer hartuko duzu?','Kafe bat, esnearekin, mesedez.','Eta jateko?','Pintxo bat ere bai, eskerrik asko.','¿Has pedido una bebida y luego algo más?','Orain, eskatu ura.'],
- ['Bihar elkartuko gara?','Seietan geratuko gara geltokian?','Bai, seietan ondo datorkit.','Barkatu, autobusa zazpietan iritsiko da.','Orduan, zazpietan ikusiko dugu elkar geltokian.','¿Has confirmado la nueva hora y el sitio?','Orain aldatu lekua ere.'],
+ ['Kafetegian','Egun on! Zer hartuko duzu?','Kafe bat, esnearekin, mesedez.','Eta jateko?','Pintxo bat ere bai, eskerrik asko.','Edariaz gain beste zerbait eskatu duzu?','Orain, eskatu ura.'],
+ ['Bihar elkartuko gara?','Seietan geratuko gara geltokian?','Bai, seietan ondo datorkit.','Barkatu, autobusa zazpietan iritsiko da.','Orduan, zazpietan ikusiko dugu elkar geltokian.','Ordu berria eta lekua baieztatu dituzu?','Orain aldatu lekua ere.'],
  ['Entrenamendua','Zergatik ez zinen etorri atzo?','Lana berandu amaitu nuen eta azken autobusa galdu nuen.','Nola antolatuko gara hurrengoan?','Lana luzatzen bada, aurretik abisatuko dizut.','Azaldu arrazoia eta proposatu irtenbidea.','Eman azalpena taldeko entrenatzaileari.'],
  ['Kanpoko zinema','Zinema aire zabalean egitea proposatu dute. Zer deritzozu?','Ideia polita da, baina ordezko leku bat beharko genuke.','Aretoa alokatzea garestiegia da.','Kiroldegia erabiliko bagenu, gastua txikiagoa izango litzateke.','Erantzun kostuari eta azaldu alternatiba.','Jakinarazi azken proposamena auzokideei.'],
  ['Taldeak ordua aldatu du','Seietan elkartzeko eskatu digute, baina bi familiak ezin dute. Zer egin?','Beroketa elkarrekin egitea komeni da. Hala ere, lanetik berandu ateratzen direnentzat tarte bat aztertuko nuke.','Salbuespenak eginez gero, nola ziurtatuko dugu denok arau bera dugula?','Irizpide bera erabiliko nuke kasu guztietan. Oraingoz proposamena da, klubak berretsi behar baitu.','Bereizi beharra eta proposamena. Zehaztu azken erabakia nori dagokion.','Laburtu eztabaida familien taldean, inor seinalatu gabe.'],
@@ -145,9 +145,9 @@ const exams={
  PROF:['Osakidetza','B2–C1','Osasun arloko praktika · Harrera eta koordinazioa','', 'Harrera-ordua aldatu da ostegunean. Goizeko bederatzietako taldeak hamaiketan etorri behar du, eta ezin duenak harrerara deitu. Idatzi ohar argia, inoren daturik eman gabe.','Erabiltzaile batek ez du aldaketa ulertu. Azaldu hitzordua eta egiaztatu ea beste ordua ondo datorkion.',80,15]
 };
 const cues=[
- ['Ane Gasteizen bizi da.','Kalea gurutzatu eta okindegian sartu da.','Non bizi da Ane?','Gasteizen','Bilbon','Getarian','Bizi da → vive. Non? → ¿dónde?'],
- ['Aurten igandean egingo dugu bazkaria, ez larunbatean.','Bakoitzak plater bat ekarriko du.','Noiz izango da bazkaria?','Igandean','Larunbatean','Ostiralean','Ez larunbatean. La segunda fecha se descarta.'],
- ['Kiroldegiko teilatua konpontzen ari dira.','Entrenamendua atzeratu beharrean, frontoira eraman dute.','Zer aldatu dute?','Lekua','Eguna','Taldea','Atzeratu beharrean → en vez de aplazarlo.'],
+ ['Ane Gasteizen bizi da.','Kalea gurutzatu eta okindegian sartu da.','Non bizi da Ane?','Gasteizen','Bilbon','Getarian','Non bizi da? Gasteizen.'],
+ ['Aurten igandean egingo dugu bazkaria, ez larunbatean.','Bakoitzak plater bat ekarriko du.','Noiz izango da bazkaria?','Igandean','Larunbatean','Ostiralean','Igandean izango da bazkaria. Larunbata baztertu dute.'],
+ ['Kiroldegiko teilatua konpontzen ari dira.','Entrenamendua atzeratu beharrean, frontoira eraman dute.','Zer aldatu dute?','Lekua','Eguna','Taldea','Entrenamendua beste leku batera eraman dute.'],
  ['Ordutegia luzatu dute eta sarrera gehiago saldu dira.','Aste berean doako garraioa ere jarri dute.','Zer ezin da ondorioztatu?','Ordutegia dela igoeraren arrazoi bakarra','Bi aldaketa egin direla','Sarrera gehiago saldu direla','Bi faktore aldatu dira batera. Ez dago kausa bakarra zehazterik.'],
  ['Bilkuraren aktak ez du egutegia berretsi.','Idazkariak zirriborroa hilaren 20rako zabaltzeko konpromisoa hartu du.','Zer esan dezake bozeramaileak?','Hilaren 20rako proposamen bat helaraziko dute','Egutegia hilaren 20an sartuko da indarrean','Bilera bertan behera geratu da','Zirriborroa zabaltzea eta egutegia onartzea ez dira baliokideak.'],
  ['Artxiboak bi agiri jaso ditu. Batak 1912ko jaialdia aipatzen du.','Besteak, datarik gabeak, antzeko oholtza erakusten du. Bigarrena lehenaren karpetan egotea da lotura bakarra.','Zein ohar litzateke zehatzena?','Data esleitzeko ez da aski artxiboko kokapena','Bi agiriek jaialdi bera dokumentatzen dute','Bigarrena nahitaez berriagoa da','Dokumentuak elkarrekin gorde izanak ez du garaikidetasuna frogatzen.']

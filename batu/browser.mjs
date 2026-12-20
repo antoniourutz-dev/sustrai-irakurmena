@@ -43,6 +43,8 @@ try{
  }
  await p.setViewportSize({width:390,height:844});
  await at('home','.hero');
+ assert.equal(await p.locator('html').getAttribute('lang'),'eu');
+ assert.equal(await p.locator('[data-act=language]').count(),0);
  await click('levels');await click('level',0);await p.locator('.hero').waitFor();
  await p.locator('.hero .primary').click();
  await click('gloss');await click('word');await click('close');
@@ -89,6 +91,7 @@ try{
  await p.reload();await at('notes','.stat');assert((await p.locator('details').filter({hasText:'Gorde nire testua'}).count())===15);console.log('BATU_NOTEBOOK older drafts retained');
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
  assert(p.url().includes('/laborategia/'));assert.equal(await p.locator('.hb-brand-link').first().getAttribute('href'),'/batu/');
+ assert(!(await p.locator('#app').innerText()).includes('Ayuda en castellano'));
  const audio=await audioChecks;console.log('BATU_MEDIA',audio.filter(x=>x===true).length,audio.filter(x=>x!==true));
  console.log('BATU_BIRA',await p.locator('#app').innerText().then(s=>s.slice(0,70)));
  console.log('BATU_BROWSER',errors.length,errors.slice(0,8));assert.equal(errors.length,0);

@@ -39,7 +39,7 @@ try{
    await p.setViewportSize({width:w,height:w===1440?950:844});
    await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
    console.log('BATU_SCREEN',w,await p.locator('.hero').boundingBox());
-   for(const [h,s] of [['lib','.g-open'],['sakon','.sk-card'],['koadernoak','.sk-cover'],['ariketak','.h-band'],['ariketak/17','.h-item'],['koadernoak/18','.sk-line'],['fitxa/sakon-6.3.8.2','.sk-view'],['bizi/nori','#mStage'],['atal','.m-index'],['atal/4.11','.m-list'],['fitxa/argi-4.11.3','#mReg'],['erronka/EGA','.m-focus'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
+   for(const [h,s] of [['lib','.g-open'],['sakon','.sk-card'],['koadernoak','.sk-cover'],['ariketak','.h-band'],['ariketak/17','.h-item'],['irakaslea/14.34b','#yrPanel article'],['koadernoak/18','.sk-line'],['fitxa/sakon-6.3.8.2','.sk-view'],['bizi/nori','#mStage'],['atal','.m-index'],['atal/4.11','.m-list'],['fitxa/argi-4.11.3','#mReg'],['erronka/EGA','.m-focus'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
  }
  await p.setViewportSize({width:390,height:844});
  await at('home','.hero');
@@ -211,6 +211,26 @@ try{
  await p.locator('.h-switch a[href="#ariketak/14"]').click();await p.locator('a.h-ok[href="#ariketak/14.34"]').waitFor();
  assert.equal(await p.locator('.h-item').count(),84);
  console.log('BATU_HARIAK_UI navigation, filters, retry, production, two turns, paired rewrites, privacy and saved progress OK');
+ await at('irakaslea/17.72','#yrPanel article');await sized();
+ assert((await p.locator('#yrPanel article').innerText()).includes('ordezko'));
+ assert((await p.locator('#yrStats').innerText()).includes('0 / 916'));
+ await p.locator('#yrRate').selectOption('check');await p.locator('#yrNote').fill('Irakaslearen proba <b>Berrikusi</b>');
+ await p.reload();await p.locator('#yrNote').waitFor();
+ assert.equal(await p.locator('#yrRate').inputValue(),'check');
+ assert((await p.locator('#yrNote').inputValue()).includes('<b>Berrikusi</b>'));
+ await p.locator('#yrKind').selectOption('rewrite');assert((await p.locator('#yrPos').innerText()).includes('/ 114'));
+ await p.locator('#yrBook').selectOption('14');assert((await p.locator('#yrPos').innerText()).includes('/ 46'));
+ await p.locator('#yrQ').fill('14.34b');assert((await p.locator('#yrPos').innerText()).includes('1 / 1'));
+ await p.locator('#yrRate').selectOption('edit');await p.locator('#yrNote').fill('Adibidea argitu.');
+ const downloadEvent=p.waitForEvent('download');await p.locator('#yrExport').click();
+ const artifact=await downloadEvent;const reviews=JSON.parse(await fs.readFile(await artifact.path(),'utf8'));
+ assert.equal(reviews.entries.length,2);assert.equal(reviews.entries[1].id,'hari.14.34b');
+ await p.locator('#yrNote').fill('Bertako oharra');
+ await p.locator('#yrFile').setInputFiles({name:'review.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(reviews))});
+ await p.locator('#yrNotice').filter({hasText:'mantendu'}).waitFor();assert.equal(await p.locator('#yrNote').inputValue(),'Bertako oharra');
+ await p.locator('#yrKind').selectOption('');await p.locator('#yrQ').fill('');await p.locator('#yrBook').selectOption('');
+ await p.locator('#yrState').selectOption('flag');assert((await p.locator('#yrPos').innerText()).includes('/ 3'));await p.locator('#yrNext').click();assert((await p.locator('#yrPos').innerText()).includes('2 / 3'));
+ console.log('BATU_IRAKASLEA 916 entries, private session, filters and JSON roundtrip OK');
  console.log('BATU_SAKON filter, ordering, recall, progress, workshop, transformations, writing and speaking OK');
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
  assert(p.url().includes('/laborategia/'));assert.equal(await p.locator('.hb-brand-link').first().getAttribute('href'),'/batu/');

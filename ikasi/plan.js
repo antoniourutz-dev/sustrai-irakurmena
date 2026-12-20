@@ -20,10 +20,11 @@
   const cap=title=>`<div class="hb-kicker">${title}</div>`;
   const date=d=>{const x=new Date(d*86400000);return (x.getUTCMonth()+1)+'/'+x.getUTCDate();};
   const modules = {
+    workshop:['Idazlan Tailerra','rewrite','writing'],resources:['Aditzen taulak','forms'],
     exams:['Azterketak','reading','writing','speaking','read3'],
-    reading:['Irakurmena','reading','read3'],writing:['Idazmena','writing','note'],speaking:['Mintzamena','speaking','talk'],
+    reading:['Irakurmena','reading','read3'],writing:['Idazmena','writing','note','rewrite'],speaking:['Mintzamena','speaking','talk'],
     grammar:['Gramatika','grammar','mini'],path:['B2ko ibilbidea','grammar','mini'],
-    practice:['Ariketak','practice','mini'],verbs:['Aditzak','practice','mini'],
+    practice:['Ariketak','practice','mini'],verbs:['Aditzak','practice','mini','forms'],
     games:['Jokoak','zinok','teusk','cross','mint'],zinok:['ZINOK','zinok'],teusk:['TEUSK','teusk'],
     cross:['Gurutzegramak','cross'],mint:['MINTZAKATS','mint']
   };
@@ -75,6 +76,17 @@
         if(filled&&filled<4)resume.speaking??=meta.href;
       }
     }
+    const practice=M.parse(store?.getItem('sustrai-tailerra-practice'),{});
+    const marks={};
+    for(const k of keys.filter(k=>k.startsWith('sustrai-tailerra-doc-'))){
+      const d=M.parse(store.getItem(k));
+      if(Array.isArray(d?.marks))for(const m of d.marks){
+        if(/^(AD-LAG|DEK|LOK|ORT|LEX|SIN|KOH|ERREG|PUNT|KALK)$/.test(m?.code))marks[m.code]=(marks[m.code]||0)+1;
+      }
+    }
+    const pending=k=>marks[k]-(Number(practice[k])||0);
+    const top=Object.keys(marks).sort((a,b)=>pending(b)-pending(a))[0];
+    if(top&&pending(top)>0)resume.rewrite='/idazlanak/tailerra/?praktika='+top;
     return {story,resume,words:history.words.length,finished:story.done.length===Getaria.length,due:Bidaia.pending(story,today).length,partial:!!(story.step||story.solved||story.misses.length)};
   }
   function persist(){
@@ -177,9 +189,27 @@
   function preferences(){
     return `<p class="hb-small">${profile.prefs.level} · ${profile.prefs.minutes} min egunean · ${profile.prefs.target} egun astean · ${labels[profile.prefs.focus]}</p>`;
   }
+  let followUp='';
+  async function checkReturns(){
+    const uid=cloud?.user?.()?.id;
+    if(!uid||!['home','space','writing','workshop'].includes(page)||!writable)return;
+    try{
+      const {data,error}=await cloud.client().from('sr_tailerra').select('id,status,parent_id').eq('owner_id',uid).order('created_at',{ascending:false}).limit(300);
+      if(error||!data)return;
+      const revised=new Set(data.map(d=>d.parent_id));
+      for(const key of cloud.studyKeys().filter(k=>k.startsWith('sustrai-tailerra-doc-'))){
+        const d=M.parse(store.getItem(key));
+        if(d?.previous&&d.body)revised.add(d.previous);
+      }
+      const next=data.find(d=>d.status==='itzulita'&&!revised.has(d.id));
+      followUp=next&&/^[a-f0-9-]{36}$/.test(next.id)?'<div class="hb-bridge"><b>Irakaslearen zuzenketa prest</b><a href="/idazlanak/tailerra/?lana='+next.id+'">Berridatzi →</a></div>':'';
+      const box=$('hbFollow');
+      if(box)box.innerHTML=followUp;
+    }catch{}
+  }
   function planView(){
     show(next()?'Gaurko plana':'Gaurkoa eginda!',
-      `<div class="hb-between"><b>${goal()}</b>${button('settings','Doitu plana')}</div>${preferences()}${days()}${timeline()}${extraWork()}${tomorrow()}
+      `<div class="hb-between"><b>${goal()}</b>${button('settings','Doitu plana')}</div>${preferences()}${followUp}${days()}${timeline()}${extraWork()}${tomorrow()}
        <div class="hb-actions">${button('catalog','Jarduera guztiak')}<a href="/mi-espacio/">Nire espazioa →</a></div>`,counter()+' urrats · '+M.streak(profile,today)+' egun segidan');
   }
   function select(name,label,options,chosen){
@@ -264,6 +294,7 @@
       lead=done&&!match ? (n?'Hurrengo urratsa · '+title(n.key):'Ikusi biharko proposamena.') :
         match ? entry(primaryTask)[2] : advice[page]||entry(primaryTask)[2];
       if(done&&!match) actions=button('today','Hurrengo urratsa →','hb-primary');
+      else if(['resources','workshop'].includes(page)||match&&['rewrite','forms'].includes(primaryTask))actions=primary('start:'+primaryTask,'Praktikatu');
       else if(match&&(['exams','games'].includes(page)||['talk','note','mini'].includes(primaryTask)||snapshot.resume?.[primaryTask]&&page==='reading'))
         actions=primary('start:'+primaryTask,'Hasi');
       else if(['practice','verbs','grammar','path'].includes(page))actions=button('start:mini','Praktika laburra →');
@@ -309,7 +340,7 @@
     if(key==='mini'){mini();return;}
     const href=M.href(key,profile,snapshot);
     if(dialog.open)dialog.close();
-    if(location.pathname+location.search===href){
+    if(location.pathname+location.search===href&&!['forms','rewrite'].includes(key)){
       const main=document.querySelector('.hb-context + *,main.layout,main.workspace');
       main?.scrollIntoView({block:'start'});
       return;
@@ -466,6 +497,7 @@
     });
     window.addEventListener('pageshow',e=>{if(e.persisted&&!dialog.open)bootState();});
     window.addEventListener('storage',e=>{if(e.key===M.key&&!cloud?.user()&&!dialog.open)bootState();});
+    checkReturns();
     if(location.hash==='#plana'){
       historyReplace();profile.configured?planView():settings();
     }

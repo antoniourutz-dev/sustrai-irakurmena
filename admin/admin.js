@@ -204,6 +204,20 @@
     $('studentSummary').textContent = user.email + ' · ' + (user.active ? 'Kontu aktiboa' : 'Kontua desaktibatuta') +
       ' · ' + user.savedItems + ' lan-elementu · ' + user.readingAttempts + ' irakurmen-saiakera' +
       (user.averageReadingScore != null ? ' · batez bestekoa ' + user.averageReadingScore : '');
+    const role=$('twRole');
+    role.hidden=false;role.disabled=!user.active&&!user.teacher;
+    role.textContent=user.teacher?'Kendu irakasle-rola':'Egin irakasle';
+    role.onclick=async()=>{
+      const next=!user.teacher;
+      if(!confirm((user.name||user.email)+' · '+(next?'Irakasle-rola eman? Bere taldeen jarduera, ikasleen datuak eta bidalitako idazlanak ikusi ahal izango ditu.':'Irakasle-rola kendu? Taldeetarako sarbidea galduko du.')))return;
+      role.disabled=true;
+      try{
+        const {data,error}=await s.client.rpc('sr_admin_set_teacher',{p_user:user.id,p_teacher:next});
+        if(error||data!==next)throw Error();
+        user.teacher=next;
+        if(s.selected===user.id)await loadStudent(user.id);
+      }catch{status('Ezin izan da rola aldatu.');if(s.selected===user.id)role.disabled=false;}
+    };
     $('userActive').hidden = false;
     $('userActive').textContent = user.active ? 'Desaktibatu kontua' : 'Aktibatu kontua';
     empty($('works'), 'Kargatzen…');

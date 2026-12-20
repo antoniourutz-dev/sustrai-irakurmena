@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const HIDDEN_KEYS = /^(sustrai-hitzbira-plana-|sustrai-markerbar-pos|sustrai-current-exam|sustrai-client-attempt-|sustrai-reading-last|sustrai-oral-last)/;
+  const HIDDEN_KEYS = /^(sustrai-tailerra-|sustrai-adizkiak-|sustrai-hitzbira-plana-|sustrai-markerbar-pos|sustrai-current-exam|sustrai-client-attempt-|sustrai-reading-last|sustrai-oral-last)/;
 
   // Basque dates written by hand: many browsers ship no 'eu' locale data and fall back to English.
   const EU_MONTHS = ['urtarrilaren', 'otsailaren', 'martxoaren', 'apirilaren', 'maiatzaren', 'ekainaren',

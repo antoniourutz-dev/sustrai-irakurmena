@@ -94,8 +94,8 @@ test('Untrusted or stale local data cannot invent tasks or profile labels',()=>{
   assert.equal(p.session,null);
   assert.equal(M.load('broken',d).configured,false);
 });
-const routes=['','azterketak','irakurmena','ivap','habe','idazlanak','ahozkoa','gramatika','gramatika/ibilbidea','ariketak','aditzak','jokoak','jokoak/teusk','jokoak/zinok','jokoak/mintzakats','jokoak/gurutzegramak','mi-espacio','admin'];
-test('Shared navigation, brand, plan, landscape, active page and offline assets across all 18 pages',()=>{
+const routes=['','azterketak','irakurmena','ivap','habe','idazlanak','ahozkoa','gramatika','gramatika/ibilbidea','ariketak','aditzak','jokoak','jokoak/teusk','jokoak/zinok','jokoak/mintzakats','jokoak/gurutzegramak','mi-espacio','admin','admin/gurutzegramak','idazlanak/tailerra','baliabideak'];
+test('Shared navigation, brand, plan, landscape, active page and offline assets across all 21 pages',()=>{
   const pages=routes.map(folder=>read(path.join(folder,'index.html')));
   function extract(html,cls){
     return html.match(new RegExp('<nav class="'+cls+'".*?</nav>','s'))?.[0].replaceAll(' aria-current="page"','');
@@ -156,7 +156,7 @@ async function interfaceFor(page='home',saved={},writable=true){
   const header=new Item();
   const body=new Item();body.dataset.hb=page;
   if(page==='space')ids.hbDashboard=new Item();
-  else if(!['admin','habe','ivap'].includes(page))ids.hbContext=new Item();
+  else if(!['admin','habe','ivap','studio'].includes(page))ids.hbContext=new Item();
   const document={
     body,getElementById:k=>ids[k],querySelector:()=>header,querySelectorAll:()=>[],
     createElement:k=>k==='dialog'?(dialog=new Item()):new Item(),

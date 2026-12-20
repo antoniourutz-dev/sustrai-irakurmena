@@ -17,6 +17,8 @@ const HitzPlan = (() => {
     review:['review','Gogoratu ikasitakoa','Erantzun zain dituzun galderak. Ondoren, begiratu ereduei.','/#berrikusi',5],
     read3:['reading','Hiru galdera','Erantzun irakurmen-probako hiru galdera berri.','/irakurmena/',5],
     reading:['reading','Irakurri eta erantzun','Aukeratu irakurgai bat eta erantzun hiru galdera berri.','/irakurmena/',10],
+    forms:['grammar','Bost adizki','Idatzi bost adizki eta errepikatu huts egin dituzunak.','/baliabideak/?praktika=1',5],
+    rewrite:['writing','Hobetu esaldi bat','Berridatzi esaldi bat eta alderatu ereduarekin.','/idazlanak/tailerra/?praktika=LOK',5],
     writing:['writing','Osatu paragrafo bat','Idatzi gutxienez 30 hitz berri. Lotu bi ideia adibide batekin.','/idazlanak/',10],
     speaking:['speaking','Prestatu zure azalpena','Osatu eskemako bi atal eta azaldu ideia nagusia ozen.','/ahozkoa/',10],
     grammar:['grammar','Arau bat, zure esaldian','Irakurri gai bat eta sortu zure adibidea edo osatu praktika gidatua.','/gramatika/',5],
@@ -31,7 +33,7 @@ const HitzPlan = (() => {
   };
   const rotations = {
     life:['story','talk','zinok','note','story','talk','mini'],
-    fluency:['grammar','practice','story','teusk','zinok','talk','mint'],
+    fluency:['grammar','practice','story','teusk','zinok','talk','mint','forms','rewrite'],
     HABE:['reading','writing','speaking','grammar','reading','writing','speaking'],
     IVAP:['reading','speaking','writing','practice','reading','speaking','writing']
   };
@@ -100,8 +102,8 @@ const HitzPlan = (() => {
   }
   function suggested(focus,p,dayIndex) {
     const variants={
-      reading:['reading'],writing:['writing','note'],speaking:['speaking','talk'],
-      grammar:['grammar','practice','mini','teusk'],vocabulary:p.level==='C1'?['zinok','cross']:['zinok'],
+      reading:['reading'],writing:['writing','note','rewrite'],speaking:['speaking','talk'],
+      grammar:['grammar','practice','mini','teusk','forms'],vocabulary:p.level==='C1'?['zinok','cross']:['zinok'],
       story:['story'],review:['story']
     };
     const pool=variants[focus];

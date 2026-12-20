@@ -1,6 +1,18 @@
 /* SUSTRAI PWA service worker */
-const CACHE_VERSION = 'sustrai-pwa-v71-bat-01';
+const CACHE_VERSION = 'sustrai-pwa-v72-tail1';
 const SHELL = [
+  '/ikasi/bat.css',
+  '/baliabideak/',
+  '/idazlanak/tailerra/',
+  '/baliabideak/app.js',
+  '/baliabideak/formak.js',
+  '/baliabideak/index.html',
+  '/baliabideak/laguntzaileak.json',
+  '/baliabideak/trinkoak.json',
+  '/idazlanak/tailerra/app.js',
+  '/idazlanak/tailerra/bank.js',
+  '/idazlanak/tailerra/document.js',
+  '/idazlanak/tailerra/index.html',
   '/ikasi/model.js',
   '/ikasi/plan.js',
   '/ikasi/hitzbira.css',
@@ -199,6 +211,8 @@ self.addEventListener('fetch', (event) => {
           if (url.pathname.startsWith('/ariketak/')) return caches.match('/ariketak/index.html');
           if (url.pathname.startsWith('/aditzak/')) return caches.match('/aditzak/index.html');
           if (url.pathname.startsWith('/irakurmena/')) return caches.match('/irakurmena/index.html');
+          if (url.pathname.startsWith('/baliabideak/')) return caches.match('/baliabideak/index.html');
+          if (url.pathname.startsWith('/idazlanak/tailerra/')) return caches.match('/idazlanak/tailerra/index.html');
           if (url.pathname.startsWith('/idazlanak/')) return caches.match('/idazlanak/index.html');
           if (url.pathname.startsWith('/ahozkoa/')) return caches.match('/ahozkoa/index.html');
           return caches.match('/index.html');

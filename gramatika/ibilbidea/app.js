@@ -660,7 +660,7 @@
       return;
     }
     const join = section(area, 'Irakaslearen taldean sartu');
-    addP(join, 'Irakasleak emandako talde-kodearekin bat egin. Ez du zure aurrerapena publikoki erakusten.');
+    addP(join, 'Irakasleak emandako talde-kodearekin bat egin. Irakasleak zure izena, helbide elektronikoa, jarduera eta aurrerapena ikusiko ditu. Tailerreko zirriborroak pribatuak dira.');
     const form = el('form', null, 'b2-inline-form');
     const input = el('input');input.type='text';input.maxLength=20;input.required=true;input.placeholder='Talde-kodea';input.setAttribute('aria-label','Talde-kodea');
     const submit = el('button','Taldean sartu','b2-button');submit.type='submit';

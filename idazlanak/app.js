@@ -89,7 +89,7 @@ function selectTaskBySlug(slug){
   $('officialGuidance').open=guidance.length>0;
   $('officialGuidanceList').replaceChildren(...guidance.map(()=>{let li=document.createElement('li');return li}));
   refreshMarkedPrompt();
-  $('draft').disabled=false;
+  $('draft').disabled=false;$('twCopy').disabled=false;
   $('draft').value=loadDraft();
   $('timerToggle').disabled=false;
   $('clearDraft').disabled=false;
@@ -272,3 +272,20 @@ async function start(){await window.SustraiCloud.ready;
   }
 }
 start();
+
+// Copy explicitly into a separate draft, preserving the original timed task.
+$('twCopy').onclick=()=>{
+ if(!selected)return;
+ if(mode==='simulation'&&!confirm('Simulaziotik irten eta kopia bat tailerrean ireki nahi duzu?'))return;
+ const cloud=window.SustraiCloud;
+ const title=selected.title_eu||'Idazlana',prompt=[selected.context_eu,selected.instruction_eu].filter(Boolean).join('\n\n'),body=$('draft').value;
+ let outline={};
+ try{outline=JSON.parse(cloud.storage.getItem('sustrai-outline-v1:'+selected.slug+':'+mode)||'{}')||{};}catch{}
+ const notes=[outline.audience,outline.goal,outline.thesis,...(outline.ideas||[]).map(r=>[r.idea,r.reason].filter(Boolean).join(' · ')),...Object.values(outline.route||{})].filter(Boolean).join('\n');
+ if(body.length>24000||prompt.length>6000||notes.length>18000||title.length>150)return notify('Testua luzeegia da. Ireki tailerra eta itsatsi zatika.');
+ const id=crypto.randomUUID();
+ try{
+   sessionStorage.setItem('hb-writing-'+id,JSON.stringify({user:cloud.user()?.id||'guest',data:{title,prompt,body,notes,min:selected.min_words,base:countWords(body)}}));
+   saveDraft();location.assign('/idazlanak/tailerra/?kopia='+id);
+ }catch{notify('Ezin izan da kopia egin. Kopiatu testua eta itsatsi tailerrean.');}
+};

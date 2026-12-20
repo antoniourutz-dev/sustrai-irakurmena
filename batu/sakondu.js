@@ -21,6 +21,7 @@ function createSakon(env,subjects,norm,fold,lab){
  const step=(w,rewrite)=>!!data().lanak?.[w.id+(rewrite?'.2':'')];
  const good=w=>step(w,false)&&step(w,true);
  const book=n=>volumes.find(v=>v.num===Number(n));
+ const hari=createHari(env,volumes,mission,byUnit);
  const see=(r,t,c='back')=>link('#fitxa/'+r.id,esc(t||r.title)+I('arrow',16),c);
  function parse(s){
   const [whole,answer,wrong]=s.match(/\[([^~\]]+)(?:~([^\]]+))?\]/);
@@ -50,6 +51,7 @@ function createSakon(env,subjects,norm,fold,lab){
      why:'Eredu bat\n'+plain(w.frame)+'\n'+w.note+'\nKonparatu zure bertsioa. Beste esamolde batzuk ere egokiak izan daitezke.'};
  }
  function record(q,ok){
+   if(q.hari){hari.record(q,ok);return}
    if(!ok)return;
    const d=data();
    if(q.workshop){(d.lanak??={})[q.id]=1;return}
@@ -120,9 +122,9 @@ function createSakon(env,subjects,norm,fold,lab){
    '<div class="rail">'+(v?btn('sPack',I('play',16)+'Aukeratu','primary',v.num)+btn('sTransform',I('edit',16)+'Berridatzi','soft',v.num)+btn('sMission','Idatzi','soft',v.num)+btn('sSpeak',I('mic',16)+'Ahoz eman','soft',v.num):link('#sakon','Azpiatalak'+I('arrow',16),'soft'))+'</div></div>';
    const detail=v?'<div class="sk-kicker"><b>Ariketak · '+total(v.items)+'</b>'+link('#koadernoak/'+(v.num<17?v.num+4:v.num-4),'Gaia '+(v.num<17?'C1':'B2')+' mailan','back')+'</div><p class="meta">Gai bakoitzean bi urrats dituzu. Aukeratu forma bat eta, gero, osatu beste esaldi bat laguntzarik gabe. § ikurrak gramatika fitxara eramango zaitu.</p>'+
      v.items.map(w=>'<div class="sk-line">'+btn('sOne',label(w.name,good(w)?'✓':String(w.n).padStart(2,'0'))+'<small>'+(good(w)?'2/2':step(w,false)||step(w,true)?'1/2':'0/2')+'</small>'+I('play',15),'sk-row',w.id)+
-       see(byUnit.get(w.unit),'§ '+w.unit,'back')+'<small>'+w.page+'. or.</small></div>').join(''):
+       see(byUnit.get(w.unit),'§ '+w.unit,'back')+'<small>'+w.page+'. or. '+link('#ariketak/'+w.num+'-'+w.n,'Gehiago','back')+'</small></div>').join(''):
      [13,17].map(n=>'<h2>'+book(n).lv+'</h2><div class="sk-grid">'+volumes.filter(x=>x.lv===book(n).lv).map(x=>link('#koadernoak/'+x.num,'<small>'+x.num+'　 /　 '+total(x.items)+'</small><b>'+esc(x.title)+'</b><span>'+esc(x.theme)+'</span>'+I('arrow',16),'sk-card')).join('')+'</div>').join('');
-   show('<section class="g-wrap sk-map">'+heading+hero+detail+'<p class="g-bib">Erreferentzia · Elkar, <i>Gramatika. Lan-koadernoa</i>, '+(v?v.num+'. koadernoa':'13–20')+'. Orrialdeek landutako gaiaren hasiera adierazten dute. HitzBiraren ariketa propioak dira. Zeregin irekiek eredua eta autoebaluazioa dituzte.</p></section>');
+   show('<section class="g-wrap sk-map">'+heading+hero+hari.entry(v)+detail+'<p class="g-bib">Erreferentzia · Elkar, <i>Gramatika. Lan-koadernoa</i>, '+(v?v.num+'. koadernoa':'13–20')+'. Orrialdeek landutako gaiaren hasiera adierazten dute. HitzBiraren ariketa propioak dira. Zeregin irekiek eredua eta autoebaluazioa dituzte.</p></section>');
  }
  function mission(num,oral){
    const v=book(num);
@@ -160,6 +162,7 @@ function createSakon(env,subjects,norm,fold,lab){
    quiz(a,single?single.name:v.title+(rewrite?' · Berridatzi':' · Aukeratu'),{task:'grammar',return:'koadernoak/'+n,continue:!single&&!rewrite?()=>openBook(n,null,true):()=>mission(n,false)})
  }
  const actions={
+   ...hari.actions,
    sHear:v=>{const [u,i]=v.split('|'),r=byUnit.get(u);speak(1,+i?r.pair:r.sample)},
    sStart:u=>{
      const r=byUnit.get(u),qs=questions(r);
@@ -183,5 +186,5 @@ function createSakon(env,subjects,norm,fold,lab){
    sOne:id=>{const w=all.find(w=>w.id===id);openBook(w.num,w)},sPack:n=>openBook(n),sTransform:n=>openBook(n,null,true),
    sMission:n=>mission(n,false),sSpeak:n=>mission(n,true)
  };
- return {rows,volumes,questions,record,task,transform,article,branch,portal,index,workshops,actions,write};
+ return {hari,rows,volumes,questions,record,task,transform,article,branch,portal,index,workshops,actions,write};
 }

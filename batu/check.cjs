@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const script=['istorioak/ikastaroa.js','batu/content.js','batu/gasteiz.js','batu/azterketak.js','batu/engine.js','batu/ikasgaiak.js','batu/gaiak.js','batu/paradigmak.js','batu/gramategia.js','batu/azpiatalak.js','batu/sakondu.js','batu/gramatika.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
+const script=['istorioak/ikastaroa.js','batu/content.js','batu/gasteiz.js','batu/azterketak.js','batu/engine.js','batu/ikasgaiak.js','batu/gaiak.js','batu/paradigmak.js','batu/gramategia.js','batu/azpiatalak.js','batu/hariak.js','batu/ariketak.js','batu/sakondu.js','batu/gramatika.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
 const {HBParadigmak,HBEgoerak,createHBGrammar,HBGramatika,Getaria,Gasteiz,Saiakerak,Batu:b,BatuData:d}=vm.runInNewContext(script+'\n;({HBParadigmak,HBEgoerak,createHBGrammar,HBGramatika,Getaria,Gasteiz,Saiakerak,Batu,BatuData})',{document:{addEventListener(){}}});
 new vm.Script(fs.readFileSync('batu/app.js','utf8'));
 const bank=JSON.parse(fs.readFileSync('dist/batu/banks.json','utf8'));
@@ -28,6 +28,35 @@ assert(b.match(ni,'ene')&&b.match(ni,'nire')&&!b.match(ni,'zure'));
 const g=createHBGrammar({B:b,D:d,bank,btn:()=>'',db:{lv:'C1'}});
 {
  const s=g.sakon;
+{
+ const h=s.hari;
+ assert.equal(h.rows.length,534);
+ for(const key of ['ref','id','title','prompt'])assert.equal(new Set(h.rows.map(t=>t[key])).size,534,key);
+ assert.equal(new Set(h.rows.map(t=>t.num+'-'+t.group)).size,130);
+ for(const [i,n] of [69,84,66,59,75,65,65,51].entries()){
+   const book=h.books[i];assert.equal(book.num,13+i);assert.equal(book.list.length,n);
+   assert.equal(book.topics.length,s.volumes[i].items.length);
+   for(const [j,t] of book.list.entries()){
+     assert.equal(t.ref,book.num+'.'+(j+1));assert(t.topic&&t.guide&&t.why.length>=15,t.ref);
+     const q=h.task(t);check(q);assert(q.why.includes(t.why)&&q.context.includes(t.topic));
+     assert(!q.prompt.includes('[')&&!q.prompt.includes(']'),t.ref);
+     assert(t.type==='open'?q.self&&!q.options&&!q.prompt.includes(q.answer):q.prompt.includes('_____'),t.ref);
+     if(q.options)assert.equal(q.options.length,2);
+     if(t.type==='write')assert(q.help&&q.modelOnly)
+   }
+ }
+ assert.equal(h.rows.filter(t=>t.type==='pick').length,296);
+ assert.equal(h.rows.filter(t=>t.type==='write').length,205);
+ assert.equal(h.rows.filter(t=>t.type==='open').length,33);
+ assert(h.task(h.books[4].list[71]).context.includes('ordezko'));
+ assert(h.task(h.books[7].list[3]).context.includes('gakoak'));
+ assert(h.task(h.books[2].list[43]).self);
+ const sample=h.task(h.rows[4]);h.record(sample,false);
+ assert.equal(h.series(h.rows)[0].id,sample.id);
+ assert.equal(h.series(h.rows).length,5);
+ console.log('BATU_HARIAK 534 original tasks, 130 groups and 8 book indexes OK');
+}
+
  assert.equal(s.rows.length,613);
  for(const key of ['unit','title','desc','sample','pair'])assert.equal(new Set(s.rows.map(x=>x[key])).size,s.rows.length,key);
  for(const r of s.rows){

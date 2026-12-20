@@ -60,7 +60,7 @@ function nav(){
  document.documentElement.lang=db.lang;
  const tabs=[['home','home','Gaur'],['practice','practice','Landu'],['listen','ear','Entzun'],['exam','exam','Azterketak'],['notes','notes','Koadernoa']];
  let active=location.hash.slice(1).split('/')[0]||'home';
- const library=['lib','fitxa','atal','bizi','erronka','sakon','koadernoak'].includes(active);if(library)active='lib';
+ const library=['lib','fitxa','atal','bizi','erronka','sakon','koadernoak','ariketak'].includes(active);if(library)active='lib';
  if(['story','path'].includes(active))active='home';if(active==='case')active='exam';if(['audio','voice'].includes(active))active='listen';if(active==='review')active='notes';if(['lab','talk','lib','fitxa','room','scene','city','write','quiz','course','life','remote','discover'].includes(active))active='practice';
  $('tabs').innerHTML=tabs.map(([id,icon,eu])=>'<a href="#'+id+'" '+(active===id?'aria-current="'+(library?'location':'page')+'"':'')+'>'+I(icon,18)+(eu)+(id==='notes'&&due().length?'<b>'+due().length+'</b>':'')+'</a>').join('');
  $('settings').innerHTML=link('#lib',I('practice',19)+'<span>Gramatika</span>','g-entry'+(library?' g-selected':''))+btn('levels',esc(db.lv)+I('down',15),'level');
@@ -176,6 +176,7 @@ function nextQ(){
  if(c&&i===0)controls='<div class="rail">'+listenBtn(q.context)+btn('gloss',I('book',16)+'Hitzak','soft tiny')+'</div>';
  if(c&&i===1)controls='<p class="reply">'+esc(c.paths[db.runs[db.lv+opts.story].branch-1][2])+'</p>';
  const answers=q.options?.length?q.options.map((a,j)=>btn('pick','<span>'+String.fromCharCode(65+j)+'</span><div>'+esc(/^[A-H][.)]\s/.test(a)?a.slice(2).trim():a)+'</div>','option',j)).join(''):
+ q.hari&&q.self?'<form id="fill" class="h-open"><label for="typed">Zure erantzuna</label><textarea id="typed" required maxlength="600" rows="4" spellcheck="false"></textarea><button class="primary">Ikusi eredua'+I('arrow',17)+'</button></form>':
  '<form id="fill"><label for="typed">'+'Zure erantzuna'+'</label><input id="typed" required maxlength="600" autocomplete="off" spellcheck="false"><button class="primary">'+(q.self?'Ikusi eredua':opts.test?'Hurrengoa':'Egiaztatu')+I('arrow',17)+'</button></form>';
  const body='<div class="eyebrow">'+esc(q.name||title)+'</div>'+scene+controls+
  (q.cue?'<p>'+I('time',15)+' '+esc(q.cue)+'</p>':'')+
@@ -210,7 +211,7 @@ function answer(val){
  root.querySelectorAll('#fill button,#typed,.skipq').forEach(e=>e.disabled=true);
  const label=q.self?'Alderatu ereduarekin':ok?'Bikain!':(q.literal||q.modelOnly)?'Ez dator bat ereduarekin':'Begiratu pista honi';
  const final=session.i+1===session.items.length;
- $('response').innerHTML='<div class="response '+(ok||q.self?'':'miss')+'"><strong>'+label+'</strong>'+(!ok&&!q.self?'<h3>'+esc(q.answer)+'</h3>':'')+'<p>'+lines(feedback)+'</p></div><div class="rail">'+btn('next',(final?'Jarraitu':'Hurrengoa')+I('arrow',17),'primary')+(q.lesson?link('#fitxa/'+q.lesson,'Ikusi azalpena','soft'):!q.remote?btn('pin',I('book',17)+'Gorde'):'')+'</div>';
+ $('response').innerHTML='<div class="response '+(ok||q.self?'':'miss')+'"><strong>'+label+'</strong>'+(!ok&&!q.self?'<h3>'+esc(q.answer)+'</h3>':'')+'<p>'+lines(feedback)+'</p>'+grammar.sakon.hari.review(q,val)+'</div><div class="rail">'+btn('next',(final?'Jarraitu':'Hurrengoa')+I('arrow',17),'primary')+(q.lesson?link('#fitxa/'+q.lesson,'Ikusi azalpena','soft'):!q.remote?btn('pin',I('book',17)+'Gorde'):'')+'</div>';
  $('response').scrollIntoView({block:'nearest'});root.querySelector('[data-act=next]').focus({preventScroll:true});
 }
 function advance(){
@@ -678,7 +679,7 @@ function route(){
  const [route,arg]=location.hash.slice(1).split('/');
  if(['case','exam'].includes(route)&&Object.hasOwn(D.exams,arg))examOrg=arg;
  if(route==='case')return [1,2].includes(db.circuits[examOrg]?.part)?startCase():exam();
- const routes={home,practice,city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:listening,path:paths,notes,review,lib:()=>grammar.lib(arg),sakon:()=>grammar.sakon.index(arg),koadernoak:()=>grammar.sakon.workshops(arg),atal:()=>grammar.lab.map(arg),bizi:()=>grammar.lab.live(arg),erronka:()=>grammar.lab.exam(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
+ const routes={home,practice,city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:listening,path:paths,notes,review,lib:()=>grammar.lib(arg),sakon:()=>grammar.sakon.index(arg),koadernoak:()=>grammar.sakon.workshops(arg),ariketak:()=>grammar.sakon.hari.page(arg),atal:()=>grammar.lab.map(arg),bizi:()=>grammar.lab.live(arg),erronka:()=>grammar.lab.exam(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
   story:()=>startStory(/^[0-5]$/.test(arg)?+arg:chapterIndex()),
   remote:()=>/^[\w-]{1,60}$/.test(arg)?remote(arg):course(),audio:()=>audioPage(/^(?:[0-9]|1[0-2])$/.test(arg)?+arg:0)};
  return (Object.hasOwn(routes,route)?routes[route]:home)();

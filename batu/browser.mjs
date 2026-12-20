@@ -39,7 +39,7 @@ try{
    await p.setViewportSize({width:w,height:w===1440?950:844});
    await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
    console.log('BATU_SCREEN',w,await p.locator('.hero').boundingBox());
-   for(const [h,s] of [['lib','.g-open'],['sakon','.sk-card'],['koadernoak','.sk-cover'],['koadernoak/18','.sk-line'],['fitxa/sakon-6.3.8.2','.sk-view'],['bizi/nori','#mStage'],['atal','.m-index'],['atal/4.11','.m-list'],['fitxa/argi-4.11.3','#mReg'],['erronka/EGA','.m-focus'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
+   for(const [h,s] of [['lib','.g-open'],['sakon','.sk-card'],['koadernoak','.sk-cover'],['ariketak','.h-band'],['ariketak/17','.h-item'],['koadernoak/18','.sk-line'],['fitxa/sakon-6.3.8.2','.sk-view'],['bizi/nori','#mStage'],['atal','.m-index'],['atal/4.11','.m-list'],['fitxa/argi-4.11.3','#mReg'],['erronka/EGA','.m-focus'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
  }
  await p.setViewportSize({width:390,height:844});
  await at('home','.hero');
@@ -164,6 +164,32 @@ try{
  await click('sTransform');await p.locator('#typed').waitFor();await sized();
  await at('koadernoak/20','.sk-line');await click('sMission');await p.locator('#draft').waitFor();await sized();
  await at('koadernoak/17','.sk-line');await click('sSpeak');await p.locator('#record').waitFor();await sized();
+
+ await at('koadernoak','.h-door');await p.locator('.h-door a').click();
+ await p.locator('.h-band').first().waitFor();assert.equal(await p.locator('.h-pair').count(),8);
+ await at('ariketak/13','.h-item');await p.locator('#hSearch').fill('13.1');
+ assert.equal(await p.locator('.h-item').count(),1);await p.locator('.h-item').click();
+ await p.locator('.option').filter({hasText:'ginen'}).click();await click('next');
+ await p.locator('[data-act=retry]').waitFor();await click('retry');
+ await p.locator('.option').filter({hasText:'genuen'}).click();
+ await p.locator('a[href="#ariketak/13-1"]').waitFor();await click('next');
+ await p.locator('[data-act=extend]').waitFor();
+ await at('ariketak/15.44','textarea#typed');await sized();
+ await p.locator('#typed').fill('Ados nago, kalea seguruagoa izango baita. NIRE-IRITZIA');
+ await p.locator('#fill button').click();await click('hRead');await p.locator('#hReflect strong').waitFor();
+ await click('next');await at('ariketak/15','.h-item');await p.reload();
+ await p.locator('a.h-ok[href="#ariketak/15.44"]').waitFor();
+ assert(!(await p.evaluate(()=>JSON.stringify([Object.values(localStorage),Object.values(sessionStorage)]))).includes('NIRE-IRITZIA'));
+ await at('ariketak/17.72','.option');await p.locator('.excerpt').filter({hasText:'ordezko'}).waitFor();
+ await p.locator('.option').filter({hasText:'tzeak'}).click();await click('next');
+ await at('ariketak/20.1','input#typed');await p.locator('#typed').fill('CAB');await p.locator('#fill button').click();await click('next');
+ await at('ariketak/20','.h-item');await p.locator('a.h-ok[href="#ariketak/20.1"]').waitFor();
+ await p.locator('[data-hari=type]').selectOption('open');assert.equal(await p.locator('.h-item').count(),11);
+ await click('hStart');await p.locator('textarea#typed').waitFor();await sized();
+ await p.locator('#typed').fill('Beste saio batean berrikusiko dut.');await p.locator('#fill button').click();await click('hLater');
+ await at('ariketak/20','.h-item');await p.locator('[data-hari=state]').selectOption('review');assert.equal(await p.locator('.h-due').count(),1);
+ await click('hClear');assert.equal(await p.locator('.h-item').count(),51);
+ console.log('BATU_HARIAK_UI navigation, filters, retry, production, privacy and saved progress OK');
  console.log('BATU_SAKON filter, ordering, recall, progress, workshop, transformations, writing and speaking OK');
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
  assert(p.url().includes('/laborategia/'));assert.equal(await p.locator('.hb-brand-link').first().getAttribute('href'),'/batu/');

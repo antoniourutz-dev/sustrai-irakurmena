@@ -120,7 +120,7 @@ try{
  await p.locator('[data-act=extend]').waitFor();
  await p.reload();await at('atal/3.2~A1','.m-track');assert(+await p.locator('.m-track progress').getAttribute('value')>=1);
  await click('mBlock');await p.locator('.option').first().waitFor();
- await at('fitxa/argi-8.2','#mExercise');await p.locator('[data-act=mPick][data-val="Hamar eta erdietan"]').click();
+ await at('fitxa/argi-8.2','#mExercise');assert.equal(await p.locator('[data-act=gOrigin]').count(),0);await p.locator('[data-act=mPick][data-val="Hamar eta erdietan"]').click();
  await p.locator('[data-act=mPick].g-miss').waitFor();
  await at('atal/8.2','.m-due');await click('mReview');await p.locator('.option').filter({hasText:'Hamar eta erdiak'}).click();await click('next');
  await p.locator('[data-act=extend]').waitFor();await click('extend');await p.locator('#mExercise').waitFor();
@@ -161,7 +161,10 @@ try{
    ];
    const client={from(table){
      if(table==='hb_batu_practice_eu_v1')return {select:()=>({order:()=>({limit:async()=>({data:rows})}),eq:(_,v)=>({maybeSingle:async()=>({data:rows.find(x=>x.code===v)})})})};
-     if(table==='hb_batu_ego_indizea_v1')return {select:()=>({ilike:()=>({order:()=>({limit:async()=>({data:[{term:'proba',unit:'2.4',orria:100}]})})})})};
+     if(table==='hb_batu_ego_indizea_v1'){
+      const subset=unit=>({order:()=>({limit:async()=>({data:[{term:'proba',unit,orria:100}]})})});
+      return {select:()=>({ilike:()=>subset('2.4'),eq:(_,v)=>subset(v),like:()=>subset('3.2.9.4')})}
+     }
      return {select:()=>({limit:async()=>({data:[]}),order:()=>({limit:async()=>({data:[]})})})};
    }};
    window.SustraiCloud={ready:Promise.resolve(),canSaveStories:()=>true,storage:sessionStorage,flush(){},user:()=>({}),client:()=>client};
@@ -179,7 +182,17 @@ try{
  assert.equal(await sample.locator('#stimulus').innerText(),'Adostu lekua ere.');
  await sample.locator('[data-act=missionTrack]').click();await sample.locator('#missionPlayer iframe').waitFor();
  await sample.goto(origin+'/batu/#lib');await sample.locator('#finder').fill('proba');await sample.locator('#gPrivate button').first().click();await sample.locator('dialog[open]').waitFor();
- console.log('BATU_FIXTURE synthetic private mission, track and term lookup OK');
+ await sample.locator('dialog[open] [data-act=close]').click();
+ await sample.goto(origin+'/batu/#fitxa/argi-3.2.9');await sample.locator('[data-act=gOrigin]').click();
+ await sample.locator('#gTerms button').nth(1).waitFor();assert.equal(await sample.locator('#gTerms button').count(),2);
+ await sample.locator('#gTerms button').nth(1).click();
+ const pane=sample.locator('dialog[open]');await pane.locator('a[href="#fitxa/argi-3.2.9"]').first().waitFor();
+ assert((await pane.innerText()).includes('hurbileneko'));
+ await pane.locator('[data-act=gResearch]').click();await sample.locator('#draft').fill('Nire auzoan. Beste auzo batera. TESTU-PRIBATUA');
+ await sample.locator('[data-act=compare]').click();await sample.locator('[data-act=complete]').click();
+ await sample.locator('a[href="#fitxa/argi-3.2.9"]').first().waitFor();
+ assert(!(await sample.evaluate(()=>JSON.stringify(Object.values(sessionStorage)))).includes('TESTU-PRIBATUA'));
+ console.log('BATU_FIXTURE synthetic private mission, track, lookup, subsection links and temporary practice OK');
  // The single-process preview binary disposes both contexts together in browser.close() below.
  const audio=await audioChecks;console.log('BATU_MEDIA',audio.filter(x=>x===true).length,audio.filter(x=>x!==true));
  console.log('BATU_BIRA',await p.locator('#app').innerText().then(s=>s.slice(0,70)));

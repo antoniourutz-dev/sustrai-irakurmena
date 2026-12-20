@@ -49,6 +49,8 @@ for(const lv of d.levels){
 }
 {
  const {lab}=g,units=new Set(lab.rows.map(r=>r.id));
+ assert.equal(g.locate('3.2.9.4')[0].unit,'3.2.9');
+ assert.equal(g.locate('3.2.9')[0].kind,4);
  assert.equal(units.size,303);assert.equal(lab.families.length,40);
  for(const r of lab.rows){
   assert(d.levels.includes(r.level)&&Number.isInteger(r.page)&&r.page>0&&r.why&&r.near&&r.formal&&r.note,r.id);

@@ -1,5 +1,5 @@
 /* SUSTRAI PWA service worker */
-const CACHE_VERSION = 'sustrai-pwa-v79-batu10';
+const CACHE_VERSION = 'sustrai-pwa-v80-batu11';
 const SHELL = [
   '/batu/', '/batu/index.html', '/batu/style.css', '/batu/content.js', '/batu/engine.js', '/batu/gasteiz.js','/batu/azterketak.js', '/batu/gramatika.css', '/batu/gaiak.js', '/batu/gramategia.js', '/batu/paradigmak.js', '/batu/gramategia.css', '/batu/ikasgaiak.js', '/batu/gramatika.js', '/batu/app.js', '/batu/banks.json',
   '/ikasi/bat.css',

@@ -387,7 +387,7 @@ function produce(o){
  '<div class="rail" id="step">'+btn('compare',(o.reply?'Hurrengo txanda':'Alderatu erantzuna')+I('arrow',17),'primary')+'</div><section id="check" hidden>'+
  '<div class="response"><b>'+'Eredu bat'+'</b><p>'+lines(o.model)+'</p>'+(o.second?'<p>'+lines(o.second)+'</p>':'')+'<strong>'+lines(o.checks)+'</strong></div>'+
  '<p>'+'Autoebaluazioa. Markatu lortu duzuna.'+'</p>'+criteria.map(t=>'<label class="check"><input type="checkbox">'+esc(t)+'</label>').join('')+
- (o.extra?'<p>'+esc(o.extra)+'</p>':'')+'<div class="rail">'+btn('complete','Amaitu eta gorde'+I('ok',16),'primary')+btn('redo','Nire bertsioa hobetu')+'</div></section>',back(o.back||'practice','Itzuli'));
+ (o.extra?'<p>'+esc(o.extra)+'</p>':'')+'<div class="rail">'+btn('complete',(o.local?'Amaitu':'Amaitu eta gorde')+I('ok',16),'primary')+btn('redo','Nire bertsioa hobetu')+'</div></section>',back(o.back||'practice','Itzuli'));
  const update=()=>{
    const value=$('draft').value,n=B.words(value).length;
    $('word').textContent=n+caps+' '+'hitz · gutxi gorabehera';

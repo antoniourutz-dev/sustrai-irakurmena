@@ -39,7 +39,13 @@ try{
    await p.setViewportSize({width:w,height:w===1440?950:844});
    await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
    console.log('BATU_SCREEN',w,await p.locator('.hero').boundingBox());
-   for(const [h,s] of [['lib','.g-open'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
+   if([1440,390].includes(w)){
+    await at('lib','.m-portal');await p.evaluate(()=>document.fonts.ready);
+    await fs.writeFile('dist/batu/qa-'+w+'.txt',(await p.screenshot({type:'jpeg',quality:68})).toString('base64'));
+    await at('bizi/igorri','#mStage');await p.locator('[data-act=mAxis][data-val="2:1"]').click();
+    await fs.writeFile('dist/batu/qa-bizi-'+w+'.txt',(await p.screenshot({type:'jpeg',quality:68})).toString('base64'));
+   }
+   for(const [h,s] of [['lib','.g-open'],['bizi/nori','#mStage'],['atal','.m-index'],['atal/4.11','.m-list'],['fitxa/argi-4.11.3','#mReg'],['erronka/EGA','.m-focus'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
  }
  await p.setViewportSize({width:390,height:844});
  await at('home','.hero');
@@ -82,9 +88,9 @@ try{
  await p.locator('#typed').fill('egin egingo dugu');await p.locator('#fill button').click();await click('next');
  await p.locator('[data-act=extend]').waitFor();await at('lib','#finder');await click('gTab',3);
  await p.locator('.g-row[href="#fitxa/kontzesioa-c1"]').waitFor();await click('gTab',1);assert.equal(await p.locator('.g-shelf').count(),8);await click('gTab',2);
- await p.waitForFunction(()=>parseInt(document.querySelector('.g-crumb span')?.innerText)>200,null,{timeout:8500}).catch(()=>{});
+ await p.waitForFunction(()=>parseInt(document.querySelector('.g-crumb span')?.innerText)>503,null,{timeout:8500}).catch(()=>{});
  const total=await p.locator('.g-crumb span').innerText();console.log('BATU_GRAMMAR index',total);
- if(await p.locator('.g-wrap').count()&&parseInt(total)>220){
+ if(await p.locator('.g-wrap').count()&&parseInt(total)>503){
    await at('fitxa/ed-b2_kontzesiboak_nahiz_arren_bada_ere','.g-moretext');
    console.log('BATU_GRAMMAR B2 sections',await p.locator('.g-moretext').count(),'examples',await p.locator('.g-ex').count());await sized();
  }
@@ -95,6 +101,33 @@ try{
  await click('gTab',3);await p.locator('.g-row[href="#fitxa/kontzesioa-c1"]').click();await click('gOwn');await p.locator('#draft').fill('Nahiz eta diru gutxi izan, auzoko parkea berrituko dugu.');
  await click('compare');await click('complete');await p.locator('a[href="#fitxa/kontzesioa-c1"]').first().click();await p.locator('.g-drill').waitFor();
  console.log('BATU_GRAMMAR path, subject, search, save, comparison, quiz, recall, progress after reload and transfer OK');
+ await at('lib/B2','#mSmall');
+ const mini=await p.locator('#mSmall').innerText();await click('mShift');assert.notEqual(mini,await p.locator('#mSmall').innerText());
+ await at('bizi/igorri','#mStage');
+ const axis=async(j,v)=>p.locator('[data-act=mAxis][data-val="'+j+':'+v+'"]').click();
+ await axis(0,0);await axis(1,0);await axis(2,0);await axis(3,0);
+ assert.equal(await p.locator('#mStage mark').innerText(),'diot');await axis(2,1);
+ assert.equal(await p.locator('#mStage mark').innerText(),'dizkiot');await click('mSwap');assert.equal(await p.locator('#mStage mark').innerText(),'diot');
+ await click('mExpand');await sized();assert.equal(await p.locator('.m-table td').count(),16);
+ await p.locator('[data-act=mCell][data-val="1111"]').click();assert.equal(await p.locator('#mStage mark').innerText(),'genizkien');
+ await click('mDrill');await click('pick');await p.locator('#response .response p').waitFor();
+ await at('bizi/hika','#mStage');await axis(0,3);await axis(1,2);assert.equal(await p.locator('#mStage mark').innerText(),'zionat');
+ await at('atal','.m-section');assert.equal(await p.locator('.m-section').count(),40);
+ await p.locator('a[href="#atal/3.2"]').click();await p.locator('.m-unit').first().waitFor();assert.equal(await p.locator('.m-unit').count(),22);
+ await p.locator('a[href="#atal/3.2~A1"]').click();await p.waitForURL('**/#atal/3.2~A1');
+ await p.locator('.m-unit[href="#fitxa/argi-3.2.9"]').click();
+ await click('mReg',1);await click('mPair');assert.equal(await p.locator('.m-compare p').count(),2);await sized();
+ await click('mPick');await p.locator('#mFeed strong').waitFor();assert.equal(await p.locator('[data-act=mPick]:disabled').count(),2);
+ const right=await p.locator('[data-act=mPick].g-correct').getAttribute('data-val');
+ await click('mRecall');await p.locator('#typed').fill(right);await p.locator('#fill button').click();await click('next');await p.locator('[data-act=extend]').waitFor();
+ await p.reload();await at('atal/3.2~A1','.m-track');assert(+await p.locator('.m-track progress').getAttribute('value')>=1);
+ await click('mBlock');await p.locator('.option').first().waitFor();
+ await at('erronka/EOI','.m-focus');await click('mTest');for(let i=0;i<6;i++)await click('pick');
+ await p.locator('.reviewline').first().waitFor();assert.equal(await p.locator('.reviewline a').count(),6);
+ await click('extend');await p.locator('#draft').fill('Asteazkenean seietan hasiko da tailerra.');await click('compare');
+ assert.equal(await p.locator('#check .check').count(),3);await sized();
+ await at('erronka/IVAP','.m-focus');await click('mTask',1);await p.locator('#record').waitFor();
+ console.log('BATU_SAKONDU interactive paradigms, swap, table, recall, progress, timed mediation and oral task OK');
  await at('exam','#catalogDetails');await p.locator('#catalogDetails summary').click();await p.locator('#officialList:not(:empty)').waitFor();
  await p.waitForFunction(()=>document.querySelector('#officialList')?.textContent!=='…',null,{timeout:10000}).catch(()=>{});
  console.log('BATU_LEXIKOA guest public tasks',await p.locator('#officialList a').count());

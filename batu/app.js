@@ -60,7 +60,7 @@ function nav(){
  document.documentElement.lang=db.lang;
  const tabs=[['home','home','Gaur'],['practice','practice','Landu'],['listen','ear','Entzun'],['exam','exam','Azterketak'],['notes','notes','Koadernoa']];
  let active=location.hash.slice(1).split('/')[0]||'home';
- const library=['lib','fitxa'].includes(active);
+ const library=['lib','fitxa','atal','bizi','erronka'].includes(active);if(library)active='lib';
  if(['story','path'].includes(active))active='home';if(active==='case')active='exam';if(['audio','voice'].includes(active))active='listen';if(active==='review')active='notes';if(['lab','talk','lib','fitxa','room','scene','city','write','quiz','course','life','remote','discover'].includes(active))active='practice';
  $('tabs').innerHTML=tabs.map(([id,icon,eu])=>'<a href="#'+id+'" '+(active===id?'aria-current="'+(library?'location':'page')+'"':'')+'>'+I(icon,18)+(eu)+(id==='notes'&&due().length?'<b>'+due().length+'</b>':'')+'</a>').join('');
  $('settings').innerHTML=link('#lib',I('practice',19)+'<span>Gramatika</span>','g-entry'+(library?' g-selected':''))+btn('levels',esc(db.lv)+I('down',15),'level');
@@ -231,7 +231,7 @@ function summary(){
  if(!z.opts.diagnostic)finish(z.opts.task||'practice',z.title,num?{correct:z.correct,total:num}:undefined);
  const wrong=z.answers.filter(x=>!x.ok&&!x.q.self);
  const advisor=z.opts.diagnostic?'<p>'+'Landu lehenengo zalantza eragin dizun irakurgaia. Sei erabaki baino ez dira.'+'</p>'+btn('levels','Maila aukeratu','primary'):'';
- const detail=(z.opts.test?z.answers:wrong).map(({q,val,ok})=>'<div class="reviewline"><b>'+(ok?'✓ ':'↻ ')+esc(q.name||'')+'</b><p>'+esc(q.prompt)+'</p>'+(!ok?'<small>'+esc(val||'—')+'</small>':'')+'<strong>'+esc(q.answer)+'</strong><p>'+esc(q.why)+'</p></div>').join('');
+ const detail=(z.opts.test?z.answers:wrong).map(({q,val,ok})=>'<div class="reviewline"><b>'+(ok?'✓ ':'↻ ')+esc(q.name||'')+'</b><p>'+esc(q.prompt)+'</p>'+(!ok?'<small>'+esc(val||'—')+'</small>':'')+'<strong>'+esc(q.answer)+'</strong><p>'+esc(q.why)+'</p>'+(q.lesson?link('#fitxa/'+q.lesson,'Ikusi azalpena','back'):'')+'</div>').join('');
  const transfer=z.opts.continue;
  frame(uiTitle(num?scoreText:'Norberaren berrikuspena',z.title)+'<p>'+'Erabilitako denbora'+' · '+mmss(Math.floor((Date.now()-z.start)/1000))+(z.self?' · '+z.self+' '+'ireki, notarik gabe':'')+'</p>'+
  advisor+'<div class="rail">'+(z.errors.length&&!z.opts.diagnostic?btn('retry',I('repeat',16)+'Berriro saiatu','primary'):'')+(transfer?btn('extend',(z.opts.circuit?'Idazmenera joan':'Orain erabili')+I('arrow'),'primary'):link('#talk',I('mic',15)+'Hitz egin','soft'))+link('#home','Hasiera','plain')+'</div>'+detail,back(z.opts.return||'practice','Itzuli'));
@@ -610,7 +610,7 @@ function exam(){
  (url?link(url,'Ikusi erreferentzia ofiziala','back'):'')+'</section>'+
  caseIntro(o)+'<h2>'+'Entrenamendu propioa'+'</h2><p class="meta">'+'Praktika-denborak. Erantzun irekiak zuk berrikusiko dituzu, nota automatikorik gabe.'+'</p><div class="grid list">'+
  [[o==='EGA'?'Atarikoa':'Hizkuntzaren erabilera','examQuiz','exam','10 · 8 min'],[o==='EOI'?'Idatzizko bitartekotza':'Idazmena','examWrite','edit',min+' hitz · '+time+' min'],[o==='EOI'?'Ahozko bitartekotza':'Mintzamena','examSpeak','mic',o==='HABE'?'5 min · Bakarrizketa':'3 min · Ahozkoa']].map(([t,k,ic,h])=>btn(k,I(ic,22)+'<div><strong>'+esc(t)+'</strong><small>'+esc(h)+'</small></div>'+I('arrow',17),'resource')).join('')+
- resource('#listen','ear','Entzumena','Entzunaldi gidatua')+resource('#custom','time','Beste deialdi bat','Gaiak, kopurua eta denbora')+'</div>');
+ (['HABE','IVAP','EOI','EGA'].includes(o)?resource('#erronka/'+o,'practice','Gramatika','6 galdera · idatziz eta ahoz'):'')+resource('#listen','ear','Entzumena','Entzunaldi gidatua')+resource('#custom','time','Beste deialdi bat','Gaiak, kopurua eta denbora')+'</div>');
  if(official)loadOfficial(o,routeId);
 }
 async function loadOfficial(org,id){
@@ -678,7 +678,7 @@ function route(){
  const [route,arg]=location.hash.slice(1).split('/');
  if(['case','exam'].includes(route)&&Object.hasOwn(D.exams,arg))examOrg=arg;
  if(route==='case')return [1,2].includes(db.circuits[examOrg]?.part)?startCase():exam();
- const routes={home,practice,city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:listening,path:paths,notes,review,lib:()=>grammar.lib(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
+ const routes={home,practice,city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:listening,path:paths,notes,review,lib:()=>grammar.lib(arg),atal:()=>grammar.lab.map(arg),bizi:()=>grammar.lab.live(arg),erronka:()=>grammar.lab.exam(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
   story:()=>startStory(/^[0-5]$/.test(arg)?+arg:chapterIndex()),
   remote:()=>/^[\w-]{1,60}$/.test(arg)?remote(arg):course(),audio:()=>audioPage(/^(?:[0-9]|1[0-2])$/.test(arg)?+arg:0)};
  return (Object.hasOwn(routes,route)?routes[route]:home)();

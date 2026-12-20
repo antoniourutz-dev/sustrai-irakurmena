@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const script=['istorioak/ikastaroa.js','batu/content.js','batu/gasteiz.js','batu/azterketak.js','batu/engine.js','batu/ikasgaiak.js','batu/gramatika.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
-const {createHBGrammar,HBGramatika,Getaria,Gasteiz,Saiakerak,Batu:b,BatuData:d}=vm.runInNewContext(script+'\n;({createHBGrammar,HBGramatika,Getaria,Gasteiz,Saiakerak,Batu,BatuData})',{document:{addEventListener(){}}});
+const script=['istorioak/ikastaroa.js','batu/content.js','batu/gasteiz.js','batu/azterketak.js','batu/engine.js','batu/ikasgaiak.js','batu/gaiak.js','batu/paradigmak.js','batu/gramategia.js','batu/gramatika.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
+const {HBParadigmak,HBEgoerak,createHBGrammar,HBGramatika,Getaria,Gasteiz,Saiakerak,Batu:b,BatuData:d}=vm.runInNewContext(script+'\n;({HBParadigmak,HBEgoerak,createHBGrammar,HBGramatika,Getaria,Gasteiz,Saiakerak,Batu,BatuData})',{document:{addEventListener(){}}});
 new vm.Script(fs.readFileSync('batu/app.js','utf8'));
 const bank=JSON.parse(fs.readFileSync('dist/batu/banks.json','utf8'));
 assert.equal(Getaria.length,6);assert.equal(d.media.length,13);
@@ -46,6 +46,31 @@ for(const lv of d.levels){
   const items=g.questions(r);assert.equal(items.length,2);
   for(const item of items){check(item);assert(item.prompt.includes('_____'),r.id);assert.equal(item.lesson,r.id)}
  }
+}
+{
+ const {lab}=g,units=new Set(lab.rows.map(r=>r.id));
+ assert.equal(units.size,303);assert.equal(lab.families.length,40);
+ for(const r of lab.rows){
+  assert(d.levels.includes(r.level)&&Number.isInteger(r.page)&&r.page>0&&r.why&&r.near&&r.formal&&r.note,r.id);
+  check(lab.question(r));
+ }
+ for(const f of lab.families)check(lab.repair(f));
+ let n=0;
+ for(const m of HBParadigmak.modes){
+  for(const v of HBParadigmak.indices(m)){
+   const q=HBParadigmak.drill(b,m,v),z=HBParadigmak.result(m,v);
+   assert.equal(q.prompt.replace('_____',q.answer),z.line);
+   assert(!z.line.includes('undefined'));assert(q.options.length>=2&&units.has(q.lesson),q.id);check(q);n++;
+  }
+ }
+ assert.equal(n,118);assert.equal(HBEgoerak.length,4);
+ for(const e of HBEgoerak){
+  const pool=lab.examSet(e);assert.equal(pool.length,6);
+  for(const q of pool){assert(units.has(q.lesson));check(q)}
+  assert.equal(e.tasks.length,2);
+  for(const a of e.tasks)assert(a.criteria.length===3&&a.checks&&a.model&&a.text);
+ }
+ console.log('BATU_SAKONDU 303 topics, 40 contrasts, 118 paradigm states, 24 exam items and 8 productions OK');
 }
 console.log('BATU_GRAMMAR',g.books.length,'lessons,',bank.cards.length,'cards, 360 new exercises, including 216 contextual choices OK');
 for(const [i] of Getaria.entries())for(const [l] of d.levels.entries())b.story(i,l,Getaria).forEach(check);

@@ -17,6 +17,9 @@ const Batu = (() => {
      choice('f.'+index+'.'+lv,g.line,g.answers[0],g.answers.slice(1),g.tip,{help:g.cue,translation:g.translation,type:'grammar',next:g.next,name:g.topic})
    ];
  }
+ function caseItems(org,unit){
+   return unit.slice(2,5).map(([prompt,answer,x,y,why],i)=>choice('az.'+org+'.'+i,prompt,answer,[x,y],why,{name:unit[0],context:unit[1],type:'reading'}));
+ }
  function city(row,n){
    const [name,context,phrase,wrong,why,reply,second,es]=row;
    const answer=phrase.match(/\[([^\]]+)\]/)[1],pieces=phrase.replace(/[\[\]]/g,'').split('|');
@@ -93,5 +96,5 @@ const Batu = (() => {
    return {...q,options:q.options?.length&&q.options.every(t=>!/^[A-H][.)]/.test(t))?shuffle(q.options):q.options};
  }
  function select(bank,limit,seen){return [...shuffle(bank.filter(q=>!seen.includes(q.id))),...shuffle(bank.filter(q=>seen.includes(q.id)))].slice(0,limit)}
- return {norm,clean,cleanMD,words,choice,grammar,city,verbs,systems,modes,story,format,decline,match,select,shuffle,record,again};
+ return {norm,clean,cleanMD,words,choice,grammar,city,caseItems,verbs,systems,modes,story,format,decline,match,select,shuffle,record,again};
 })();

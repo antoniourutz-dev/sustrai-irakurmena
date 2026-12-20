@@ -18,7 +18,7 @@ await cloud.ready;
 const store=cloud.storage,canSave=cloud.canSaveStories(),key='sustrai-batu-v1';
 const readPlan=()=>HitzPlan.load(store.getItem(HitzPlan.key),today(),'C1');
 const plan=readPlan();
-let db={lang:'es',lv:plan.prefs.level,minutes:plan.prefs.minutes,chapter:{},finished:{},city:{},choice:{},stats:{},reviews:{},notes:[],stars:[],seen:[],history:[],runs:{},custom:[],...parse(store.getItem(key),{})};
+let db={lang:'es',lv:plan.prefs.level,minutes:plan.prefs.minutes,chapter:{},finished:{},city:{},circuits:{},choice:{},stats:{},reviews:{},notes:[],stars:[],seen:[],history:[],runs:{},custom:[],...parse(store.getItem(key),{})};
 const T=(es,eu)=>db.lang==='eu'?eu:es,L=()=>Math.max(0,D.levels.indexOf(db.lv));
 let bank=await bankReq,timeout,routeId=0,session=null,mediaStream=null,recorder=null,soundUrl=null,clock,activeText='',recorded=false,request=0,clockEnd=0,wordIndex=0,examOrg=D.exams[db.exam]?db.exam:'HABE';
 let source=[],remoteList=[],dbOk=false,privateOk=false,topic='all',filter='all',mediaLevel='all';
@@ -194,6 +194,9 @@ function advance(){
 function summary(){
  clearInterval(clock);
  const z=session;if(z.ended)return;z.ended=true;
+ if(z.opts.circuit){
+   db.circuits[z.opts.circuit]={part:1,correct:z.correct,start:today()};save();
+ }
  if(z.opts.city!=null){const n=z.opts.city;if(db.city[n]!==3)db.city[n]=1;save();return rebuild(n)}
  if(z.opts.story!==undefined){const i=z.opts.story;db.runs[db.lv+i]={i:0,writing:true};save();return storyOutput(i)}
  const num=z.items.length-z.self,scoreText=z.correct+' / '+num;
@@ -203,7 +206,7 @@ function summary(){
  const detail=(z.opts.test?z.answers:wrong).map(({q,val,ok})=>'<div class="reviewline"><b>'+(ok?'✓ ':'↻ ')+esc(q.name||'')+'</b><p>'+esc(q.prompt)+'</p>'+(!ok?'<small>'+esc(val||'—')+'</small>':'')+'<strong>'+esc(q.answer)+'</strong><p>'+esc(q.why)+'</p></div>').join('');
  const transfer=z.opts.continue;
  frame(uiTitle(num?scoreText:T('Revisión personal','Norberaren berrikuspena'),z.title)+'<p>'+T('Tiempo empleado','Erabilitako denbora')+' · '+mmss(Math.floor((Date.now()-z.start)/1000))+(z.self?' · '+z.self+' '+T('abiertas sin nota','ireki, notarik gabe'):'')+'</p>'+
- advisor+'<div class="rail">'+(z.errors.length&&!z.opts.diagnostic?btn('retry',I('repeat',16)+T('Reintentar fallos','Berriro saiatu'),'primary'):'')+(transfer?btn('extend',T('Ahora úsalo','Orain erabili')+I('arrow'),'primary'):link('#talk',I('mic',15)+T('Hablar','Hitz egin'),'soft'))+link('#home',T('Inicio','Hasiera'),'plain')+'</div>'+detail,back(z.opts.return||'practice',T('Volver','Itzuli')));
+ advisor+'<div class="rail">'+(z.errors.length&&!z.opts.diagnostic?btn('retry',I('repeat',16)+T('Reintentar fallos','Berriro saiatu'),'primary'):'')+(transfer?btn('extend',(z.opts.circuit?T('Pasar a la redacción','Idazmenera joan'):T('Ahora úsalo','Orain erabili'))+I('arrow'),'primary'):link('#talk',I('mic',15)+T('Hablar','Hitz egin'),'soft'))+link('#home',T('Inicio','Hasiera'),'plain')+'</div>'+detail,back(z.opts.return||'practice',T('Volver','Itzuli')));
 }
 function daily(test=false,custom=false){
  if(!bank)return unavailable();
@@ -342,7 +345,7 @@ function produce(o){
  const saved=o.local?'':store.getItem(draft)||'';
  if(previous){o.first=previous;turn=1}
  const caps=o.min?' / '+o.min:'';
- const criteria=L()<2?['Ulertzen da · Se entiende','Erantzun dut · He respondido','Beste txanda bat eman dut · He dado paso']:['Egokitasuna · '+T('He respondido a quien me habla','Solaskideari egokitu natzaio'),'Koherentzia · '+T('Las ideas están conectadas','Ideiak lotu ditut'),'Zuzentasuna · '+T('He revisado verbos y casos','Aditzak eta kasuak berrikusi ditut')];
+ const criteria=o.criteria?o.criteria:L()<2?['Ulertzen da · Se entiende','Erantzun dut · He respondido','Beste txanda bat eman dut · He dado paso']:['Egokitasuna · '+T('He respondido a quien me habla','Solaskideari egokitu natzaio'),'Koherentzia · '+T('Las ideas están conectadas','Ideiak lotu ditut'),'Zuzentasuna · '+T('He revisado verbos y casos','Aditzak eta kasuak berrikusi ditut')];
  frame(wrap('<div class="eyebrow">'+esc(o.tag||db.lv+' · '+(o.oral?'MINTZAMENA':'IDAZMENA'))+'</div>',clockHtml())+'<h1>'+esc(o.title)+'</h1><p>'+lines(o.lead)+'</p><div class="excerpt" id="stimulus">'+lines(o.text)+'</div><div class="rail">'+(o.local?'':listenBtn(o.text))+'</div>'+
  '<div id="reply"></div><label for="draft">'+T('Tu respuesta','Zure erantzuna')+'</label><textarea id="draft" rows="'+(o.oral?3:8)+'" maxlength="4000" placeholder="'+T('Escribe aquí…','Idatzi hemen…')+'">'+esc(saved)+'</textarea>'+
  wrap('<small id="word"></small>',o.local?'':btn('copyDraft',I('book',15)+T('Guardar copia','Gorde kopia'),'plain tiny'))+'<div id="markers" class="meta"></div>'+
@@ -357,6 +360,7 @@ function produce(o){
    const markers=['izan ere','beraz','bestetik','horregatik','hala ere','aldiz','arren','ondorioz','nahiz eta','baina','ordea','gainera','behintzat','dena den','alegia'].filter(x=>(' '+B.norm(value).replace(/[.,!?;:]/g,' ')+' ').includes(' '+x+' '));
    $('markers').textContent=markers.length?'Lokailuak · '+markers.join(', '):'';
  };
+ if(o.textOnly){$('record').parentElement.hidden=true;$('playback').nextElementSibling.hidden=true}
  if(previous)showReply(previous);
  update();$('draft').oninput=()=>{update();if(!o.local&&canSave)store.setItem(draft,$('draft').value)};
  if(o.time)startClock(o.time*60,()=>{$('clock').textContent=T('Tiempo cumplido · revisión','Denbora amaituta · berrikuspena');say(T('Ha terminado el tiempo de práctica. Revisa tu respuesta.','Denbora amaitu da. Berrikusi erantzuna.'))});
@@ -369,6 +373,7 @@ function showReply(v){
 function compare(){
  const v=$('draft').value.trim();
  if(recorder?.state==='recording')return say(T('Detén antes la grabación.','Gelditu grabazioa lehenik.'));
+ if(work.textOnly&&!v)return say(T('Escribe tu respuesta para continuar.','Idatzi erantzuna jarraitzeko.'));
  if(!recorded&&!v)return say(T('Escribe, graba o confirma tu respuesta oral.','Idatzi, grabatu edo baieztatu ahozko erantzuna.'));
  if(!turn&&work.reply){
    work.first=v;turn=1;if(canSave&&!work.local&&v)store.setItem(key+'-'+work.id+'-first',v);cleanMedia();recorded=false;$('playback').innerHTML='';
@@ -389,6 +394,7 @@ function complete(){
  clearInterval(clock);cleanMedia();
  if(o.branch!==undefined)return storyEnd(o.branch);
  if(o.city!=null)return cityDone(o.city,pts);
+ if(o.circuit)return stageDone(o,pts);
  frame(uiTitle('Eginda!',o.title)+'<p>'+T('Criterios que has marcado','Markatu dituzun irizpideak')+' · '+pts+'/3</p><p>'+esc(o.extra||o.checks)+'</p><div class="rail">'+link('#notes',T('Mi cuaderno','Nire koadernoa'),'primary')+btn('redo',T('Otra versión','Beste bertsio bat'))+link('#home',T('Inicio','Hasiera'),'plain')+'</div>',back(o.back||'practice',T('Volver','Itzuli')));
 }
 function life(){
@@ -513,6 +519,49 @@ function voiceQuiz(){
  ].map(q=>({...q,type:'listening',name:'Getaria'}));
  quiz(qs,'Ahotsak · Getaria',{task:'audio',return:'voice',continue:()=>produce({title:'Getariatik zuzenean',id:'voice',oral:true,back:'voice',text:'Entzule batek dio arrain guztia kalean saltzen zela. Kontatu entzun duzuna.',lead:D.angles[L()][1],model:'Saltzaile batzuk Zarautzera joaten ziren. Getarian, berriz, etxeen artean banatzen zuten arraina sarritan.',reply:'Horrek esan nahi du inork ez zuela arrainik erosten?',second:'Ez. Lekukoak ohitura bat azaldu du. Ez du esan denek beti berdin jokatzen zutenik.',checks:'Bereizi lekukotza jakin bat eta baieztapen orokor bat.'})});
 }
+function caseIntro(org){
+ const c=Saiakerak[org],progress=db.circuits[org],step=progress?.part||0;
+ const name=[T('Empezar el caso','Hasi kasua'),T('Continuar con la redacción','Jarraitu idazmenarekin'),T('Defender mi propuesta','Defendatu proposamena'),T('Repetir caso','Errepikatu kasua')][step];
+ return '<section class="paper integrated"><div class="eyebrow">'+T('CASO PRÁCTICO PROPIO','GURE PRAKTIKA')+' · '+step+' / 3</div><h2>'+esc(c[0])+'</h2><p>'+T('Lee el caso, escribe para un destinatario y defiende tu postura ante una objeción. Solo se puntúan las tres preguntas de lectura.','Irakurri, idatzi hartzaile bati eta erantzun objekzio bati. Irakurmeneko hiru galderak bakarrik puntuatuko dira.')+'</p>'+
+ '<progress max="3" value="'+step+'"></progress><p class="meta">Irakurmena · 4 min　 Idazmena · '+D.exams[org][7]+' min　 Ahozkoa · '+(org==='HABE'?5:3)+' min</p>'+
+ '<div class="rail">'+btn('runCase',name+I('arrow',17),'primary')+(step&&step<3?btn('caseNew',T('Repetir lectura','Berriro irakurri'),'plain tiny'):'')+'</div></section>';
+}
+function startCase(fromStart=false){
+ const org=examOrg,c=Saiakerak[org],part=db.circuits[org]?.part;
+ if(!fromStart&&(part===1||part===2))return caseOutput(part===2);
+ quiz(B.caseItems(org,c),D.exams[org][0]+' · '+c[0],{time:240,test:true,circuit:org,task:'reading',return:'exam/'+org,continue:()=>caseOutput(false)})
+}
+function caseOutput(oral){
+ const org=examOrg,c=Saiakerak[org],d=D.exams[org],record=db.circuits[org];
+ if(!record)return startCase(true);
+ const ref=oral&&record.fragment?'\n\n'+T('Inicio de tu escrito','Idazlanaren hasiera')+' · '+record.fragment:'';
+ const models={
+  HABE:'Grabazioak lagungarriak izan daitezke zuzenekoa galdu dutenentzat. Dena den, gonbidatuek zer zabaldu nahi duten ere aintzat hartu beharko genuke.',
+  IVAP:'Obrak direla eta, kultura-etxea bi astez itxita egongo da. Ordezko aretoa behar baduzue, eskatu ostiralera arte udalaren webgunean. Harreran lagunduko dizuegu.',
+  EGA:'Salmenta daturik gabe, nekez neur daiteke aldaketaren eragina. Hala ere, dendarien iritzia eta banatzaileen eskaera uztartzeko modua badago.',
+  EOI:'Asteazken arratsaldean itxita dagoenez, asteartean joan gaitezke seietatik zortzietara. Tailerrera joan nahi badugu, ordea, aurrez deitu beharko dugu.',
+  EEP:'Lehen elkarteak baliabideak bildu nahi ditu. Bigarrenak, berriz, gazte guztien parte-hartzea du kezka. Proba epe baterako, bi moldeak txandaka erabil litezke.',
+  PROF:'Ostegunean bederatzietako hitzordua duzuenok hamaiketan etorri behar duzue. Ezin bazarete ordu horretan etorri, deitu harrerara.'
+ };
+ produce({id:'circuit-'+org+(oral?'-oral':'-text'),title:c[0],tag:d[0]+' · '+(oral?'3 / 3 · AHOZKOA':'2 / 3 · IDAZMENA'),circuit:org,back:'exam/'+org,task:oral?'speaking':'writing',oral,
+  text:c[1]+ref,lead:oral?c[5]:d[4],reply:oral?c[6]:'',second:oral?c[7]:'',model:models[org],
+  checks:T('El modelo es un fragmento. Contrasta tu propuesta con el caso y revisa el registro.','Eredua pasarte bat da. Alderatu zure proposamena kasuarekin eta berrikusi erregistroa.'),
+  criteria:[c[8][0],oral?T('He respondido a la objeción','Objekzioari erantzun diot'):T('He ajustado el tono al destinatario','Tonua hartzaileari egokitu diot'),c[8][2]],
+  min:oral?0:d[6],time:oral?(org==='HABE'?5:3):d[7],textOnly:!oral});
+}
+function stageDone(o,pts){
+ const org=o.circuit,r=db.circuits[org],c=Saiakerak[org],oral=o.oral;
+ if(!oral){
+  r.fragment=$('draft').value.trim().slice(0,320);r.written=pts;r.part=2;
+ }else{r.oral=pts;r.part=3;delete r.fragment}
+ save();
+ frame(uiTitle(oral?T('Caso completado','Kasua osatuta'):T('Tu escrito está listo','Idazlana prest dago'),c[0])+
+ '<div class="answers">'+wrap('<b>Irakurmena</b>','<b>'+r.correct+' / 3</b>')+
+ wrap('<b>Idazmena</b>','<span>'+r.written+' / 3 · '+T('autoevaluación','autoebaluazioa')+'</span>')+
+ (oral?wrap('<b>Mintzamena</b>','<span>'+r.oral+' / 3 · '+T('autoevaluación','autoebaluazioa')+'</span>'):'')+'</div>'+
+ '<p>'+T('Cada destreza se revisa por separado. Sin equivalencia con una nota oficial.','Trebetasunak banaka berrikusten dira. Ez da nota ofiziala.')+'</p>'+
+ '<div class="rail">'+(oral?link('#review',T('Repasar fallos','Berrikusi hutsak'),'primary'):btn('caseNext',T('Pasar a la defensa oral','Ahozko defentsara joan')+I('mic',16),'primary'))+link('#notes','Koadernoa')+'</div>',back('exam/'+org,'Azterketak'));
+}
 function exam(){
  const o=examOrg,[title,l,parts,url,desc,spoken,min,time]=D.exams[o],official=['IVAP','HABE'].includes(o);
  const description=official?T('Modelos publicados en Sustrai. Las convocatorias disponibles dependen de tu acceso.','Sustraiko eredu argitaratuak. Deialdiak zure sarbidearen arabera agertzen dira.'):T('Entrenamiento propio. Los tiempos y extensiones son metas de práctica.','Gure entrenamendua. Denbora eta luzera praktikarako helburuak dira.');
@@ -521,7 +570,7 @@ function exam(){
  (official?'<div class="grid list">'+[resource('/'+o.toLowerCase()+'/?mode=simulation','time','Irakurmena',T('Simulacro cronometrado','Denbora neurtuta')),resource('/idazlanak/?org='+o+'&mode=simulation','edit','Idazmena',T('Consigna y contador','Enuntziatua eta kontagailua')),resource('/ahozkoa/?org='+o+'&mode=simulation','mic','Mintzamena',T('Preparación y exposición','Prestaketa eta azalpena'))].join('')+'</div><details id="catalogDetails"><summary>'+T('Elegir convocatoria o tarea','Aukeratu deialdia edo ataza')+'</summary><div id="officialList">…</div></details>':'')+
  (o==='HABE'?'<p class="meta">'+T('Referencia C1 abierta 2026 · lectura 60 min, escritura 90 min, escucha 30 min y oral 40 min.','2026ko C1 irekia · irakurmena 60 min, idazmena 90 min, entzumena 30 min eta mintzamena 40 min.')+'</p>':'')+
  (url?link(url,T('Consultar la referencia oficial','Ikusi erreferentzia ofiziala'),'back'):'')+'</section>'+
- '<h2>'+T('Entrenamiento propio','Entrenamendu propioa')+'</h2><p class="meta">'+T('Tiempos de práctica. Las respuestas abiertas llevan criterios de revisión, sin nota automática.','Praktika-denborak. Erantzun irekiak zuk berrikusiko dituzu, nota automatikorik gabe.')+'</p><div class="grid list">'+
+ caseIntro(o)+'<h2>'+T('Entrenamiento propio','Entrenamendu propioa')+'</h2><p class="meta">'+T('Tiempos de práctica. Las respuestas abiertas llevan criterios de revisión, sin nota automática.','Praktika-denborak. Erantzun irekiak zuk berrikusiko dituzu, nota automatikorik gabe.')+'</p><div class="grid list">'+
  [[o==='EGA'?'Atarikoa':'Hizkuntzaren erabilera','examQuiz','exam','10 · 8 min'],[o==='EOI'?'Idatzizko bitartekotza':'Idazmena','examWrite','edit',min+' hitz · '+time+' min'],[o==='EOI'?'Ahozko bitartekotza':'Mintzamena','examSpeak','mic',o==='HABE'?'5 min · Bakarrizketa':'3 min · Ahozkoa']].map(([t,k,ic,h])=>btn(k,I(ic,22)+'<div><strong>'+esc(t)+'</strong><small>'+esc(h)+'</small></div>'+I('arrow',17),'resource')).join('')+
  resource('#listen','ear','Entzumena',T('Escucha guiada','Entzunaldi gidatua'))+resource('#custom','time',T('Otra convocatoria','Beste deialdi bat'),T('Ajusta temas, cantidad y tiempo','Gaiak, kopurua eta denbora'))+'</div>');
  if(official)loadOfficial(o,routeId);
@@ -588,6 +637,7 @@ function exportNotes(){
 function route(){
  routeId++;clearInterval(clock);clockEnd=0;cleanMedia();session=null;work=null;modal.close();nav();
  const [route,arg]=location.hash.slice(1).split('/');
+ if(route==='exam'&&Object.hasOwn(D.exams,arg))examOrg=arg;
  const routes={home,practice,city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:listening,path:paths,notes,review,lib,course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
   story:()=>startStory(/^[0-5]$/.test(arg)?+arg:chapterIndex()),
   remote:()=>/^[\w-]{1,60}$/.test(arg)?remote(arg):course(),audio:()=>audioPage(/^(?:[0-9]|1[0-2])$/.test(arg)?+arg:0)};
@@ -600,7 +650,7 @@ const actions={
  language:()=>{db.lang=db.lang==='es'?'eu':'es';save();nav();if(!session&&!work)route();else say(T('Idioma cambiado para la siguiente actividad.','Hizkuntza aldatu da hurrengo ariketarako.'))},
  level:v=>{if(!D.levels.includes(v))return;db.lv=v;syncPrefs();modal.close();go('home')},
  minutes:v=>{db.minutes=+v;syncPrefs();modal.close();go('home')},
- goal:()=>{db.exam=examOrg;syncPrefs();exam()},org:v=>{examOrg=v;exam()},login:()=>cloud.openLogin('login'),
+ goal:()=>{db.exam=examOrg;syncPrefs();exam()},org:v=>{if(Object.hasOwn(D.exams,v)){examOrg=v;go('exam/'+v)}},login:()=>cloud.openLogin('login'),
  reload:()=>location.reload(),decl:()=>practiceForms('decl'),verb:()=>practiceForms('verb'),verbtable:()=>practiceForms('verbtable'),dtable:()=>practiceForms('dtable'),
  custom:()=>{topic=$('theme').value;daily(false,true)},life:respond,
  ruletry:v=>{const q=B.grammar(bank.cards.find(c=>c.id===v));quiz([q],q.name,{return:'lib',continue:()=>useCard(q)})},
@@ -613,11 +663,11 @@ const actions={
  speak:()=>speak(1),slow:()=>speak(.75),speed:v=>{$('track').playbackRate=v?1:.8},rewind:()=>{$('track').currentTime=Math.max(0,$('track').currentTime-10)},
  bookmark:()=>{let t=$('track');t.dataset.start=t.currentTime;$('clip').textContent=mmss(Math.floor(t.currentTime))},
  frommark:()=>{const t=$('track');t.currentTime=Number(t.dataset.start)||0;t.play().catch(()=>say('Audioa ezin izan da kargatu.'))},
- checkVoice:voiceQuiz,examWrite:()=>examWork(false),examSpeak:()=>examWork(true),
+ runCase:()=>startCase(),caseNext:()=>caseOutput(true),caseNew:()=>startCase(true),checkVoice:voiceQuiz,examWrite:()=>examWork(false),examSpeak:()=>examWork(true),
  examQuiz:()=>{if(!bank)return unavailable();const qs=bank.cards.filter(q=>q.level!=='Hastapena'||examOrg==='PROF').map(B.grammar);quiz(B.select(qs,10,db.seen),D.exams[examOrg][0]+' · Praktika',{time:480,test:true,return:'exam',continue:()=>examWork(false)})},
  branch:v=>{db.runs[db.lv+session.opts.story]={i:1,branch:+v+1};save();nextQ()},
  pick:v=>answer(session.items[session.i].options[+v]),skip:()=>answer(''),next:advance,
- retry:()=>{const s=session;quiz(s.errors.map(B.again),s.title,{...s.opts,test:false,time:0})},extend:()=>session.opts.continue(),
+ retry:()=>{const s=session;quiz(s.errors.map(B.again),s.title,{...s.opts,test:false,time:0,circuit:null})},extend:()=>session.opts.continue(),
  before:()=>{recorded=true;say(T('Respuesta oral indicada. Continúa para contrastarla.','Ahozko erantzuna adierazita. Jarraitu alderatzeko.'))},
  copyDraft:()=>note({title:work.title,text:$('draft').value}),record:recordVoice,compare,complete,
  redo:()=>{const text=$('draft')?.value||'';if(text&&!work.local)note({title:work.title,text},true);if(work.restart)return work.restart();produce({...work,first:''})}

@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const script=['istorioak/ikastaroa.js','batu/content.js','batu/gasteiz.js','batu/engine.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
-const {Getaria,Gasteiz,Batu:b,BatuData:d}=vm.runInNewContext(script+'\n;({Getaria,Gasteiz,Batu,BatuData})');
+const script=['istorioak/ikastaroa.js','batu/content.js','batu/gasteiz.js','batu/azterketak.js','batu/engine.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
+const {Getaria,Gasteiz,Saiakerak,Batu:b,BatuData:d}=vm.runInNewContext(script+'\n;({Getaria,Gasteiz,Saiakerak,Batu,BatuData})');
 new vm.Script(fs.readFileSync('batu/app.js','utf8'));
 const bank=JSON.parse(fs.readFileSync('dist/batu/banks.json','utf8'));
 assert.equal(Getaria.length,6);assert.equal(d.media.length,13);
@@ -15,6 +15,10 @@ function check(q){
  assert(!slugs.has(q.id),q.id);slugs.add(q.id);
 }
 assert.equal(Gasteiz.length,24);
+for(const org of Object.keys(d.exams)){
+ const data=Saiakerak[org];assert.equal(data.length,9);assert.equal(data[8].length,3);
+ b.caseItems(org,data).forEach(check);
+}
 for(const [i,row] of Gasteiz.entries()){
   assert.equal(row.length,8);const scene=b.city(row,i);check(scene.q);
   assert.equal(scene.q.prompt.replace('_____',scene.q.answer),scene.model);

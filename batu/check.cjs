@@ -52,7 +52,8 @@ for(const lv of d.levels){
  assert.equal(units.size,303);assert.equal(lab.families.length,40);
  for(const r of lab.rows){
   assert(d.levels.includes(r.level)&&Number.isInteger(r.page)&&r.page>0&&r.why&&r.near&&r.formal&&r.note,r.id);
-  check(lab.question(r));
+  check(lab.question(r));check(lab.transfer(r));assert.notEqual(r.slot,r.second);assert(r.pair&&r.tip);
+  assert.notEqual(lab.question(r).prompt,lab.transfer(r).prompt);
  }
  for(const f of lab.families)check(lab.repair(f));
  let n=0;
@@ -70,7 +71,7 @@ for(const lv of d.levels){
   assert.equal(e.tasks.length,2);
   for(const a of e.tasks)assert(a.criteria.length===3&&a.checks&&a.model&&a.text);
  }
- console.log('BATU_SAKONDU 303 topics, 40 contrasts, 118 paradigm states, 24 exam items and 8 productions OK');
+ console.log('BATU_SAKONDU 303 topics, 606 contexts, 40 contrasts, 118 paradigm states, 24 exam items and 8 productions OK');
 }
 console.log('BATU_GRAMMAR',g.books.length,'lessons,',bank.cards.length,'cards, 360 new exercises, including 216 contextual choices OK');
 for(const [i] of Getaria.entries())for(const [l] of d.levels.entries())b.story(i,l,Getaria).forEach(check);

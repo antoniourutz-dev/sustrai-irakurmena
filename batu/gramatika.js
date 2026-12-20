@@ -160,8 +160,9 @@ function createHBGrammar(env){
  function related(r){
   let a=connections(r),n=!r.kind&&nextBook(r);
   const items=spread(a,[n?.id],4);
+  const reference=r.unit==='8.2'?['0035','35. araua · Orduak']:r.unit?.startsWith('4.11.')?['0014','14. araua · Hika']:null;
   return (n?'<a class="g-next" href="'+bookUrl(n.id)+'"><small>Hurrengo ikasgaia</small><b>'+esc(n.title)+'</b>'+I('arrow',18)+'</a>':'')+
-    (items.length?'<h3>Lotutako gaiak</h3>'+items.map(x=>link(bookUrl(x.id),'<small>'+esc(x.level+' · '+styles[x.kind])+'</small><b>'+esc(x.title)+'</b>','g-related')).join(''):'')+src(r)
+    (items.length?'<h3>Lotutako gaiak</h3>'+items.map(x=>link(bookUrl(x.id),'<small>'+esc(x.level+' · '+styles[x.kind])+'</small><b>'+esc(x.title)+'</b>','g-related')).join(''):'')+src(r)+(reference?link('https://www.euskaltzaindia.eus/dok/arauak/Araua_'+reference[0]+'.pdf','Euskaltzaindia · '+reference[1],'back'):'')
  }
  function pane(r,body){
   return '<section class="g-wrap"><div class="g-toolbar">'+back('lib','Gramatika')+pin(r)+'</div><div class="g-article"><article><div class="eyebrow">'+esc(r.level+'　 /　 '+subjects[r.subject]+'　 ·　 '+styles[r.kind])+'</div><h1>'+esc(r.title)+'</h1>'+body+'</article><aside id="gAside">'+related(r)+'</aside></div></section>';
@@ -233,12 +234,12 @@ function createHBGrammar(env){
   if(!loaded)live().then(()=>{if(current()&&$('gAside'))$('gAside').innerHTML=related(r)});
  }
  function own(id){
-  const r=byId(id),ex=r.kind===0?plain(r.a+'\n'+r.b):r.kind===1?r.card.examples?.join('\n'):r.kind===4?r.sample+'\n'+r.near+'\n'+r.formal:r.desc;
+  const r=byId(id),ex=r.kind===0?plain(r.a+'\n'+r.b):r.kind===1?r.card.examples?.join('\n'):r.kind===4?r.sample+'\n'+r.pair+'\n'+r.near+'\n'+r.formal:r.desc;
   produce({id:'gram-'+id,back:'fitxa/'+id,title:r.title,tag:r.level+' · GRAMATIKA',task:'note',lead:r.task||'Erabili ikasitakoa egoera berri batean. Idatzi zeure adibidea eta azaldu zergatik aukeratu duzun egitura hori.',text:r.desc,model:ex||r.desc,checks:r.note||r.card?.contrast||'Bilatu zure adibidean arauari dagokion zatia. Alderatu ereduarekin.',criteria:['Egoera berria sortu dut','Egitura testuingurura egokitu dut','Esanahia eta forma egiaztatu ditut']});
  }
  function record(q,ok){
   if(!q.lesson||!ok)return;
-  if(q.lesson.startsWith('argi-')&&!q.model&&!q.extension)progress.done[q.lesson]=today()||1;
+  if(q.lesson.startsWith('argi-'))lab.record(q,ok);
   if(q.id.startsWith('alda.')){
     const steps=progress.steps??={};steps[q.lesson]=(steps[q.lesson]||0)|(1<<Number(q.id.split('.').pop()));
     if(steps[q.lesson]===7)progress.done[q.lesson]=today()||1;
@@ -289,7 +290,7 @@ function createHBGrammar(env){
   },
   gRef:u=>{
    const refs=catalog.filter(t=>t.unit&&(t.unit===u||u.startsWith(t.unit+'.')||t.unit.startsWith(u+'.'))).sort((a,b)=>Number(b.unit===u)-Number(a.unit===u)||b.unit.length-a.unit.length);
-   popup('Euskal Gramatika Osoa','<p>§ '+esc(u)+' · '+esc(subjects[+u[0]])+'</p>'+(refs.length?'<h3>Lotutako sarrerak</h3>'+refs.slice(0,7).map(r=>row(r)).join(''):'<p>Atal honetarako ez dago oraindik azalpen berezirik. Ikus liburuko erreferentzia.</p>'))
+   popup('Euskal Gramatika Osoa','<p>§ '+esc(u)+' · '+esc(subjects[+u[0]])+'</p>'+(refs.length&&!refs.some(x=>x.unit===u)?'<p class="meta">Lotura hurbilenak dira. Ez dago zenbaki horretako fitxa berezirik.</p>':'')+(refs.length?'<h3>Lotutako sarrerak</h3>'+refs.slice(0,7).map(r=>row(r)).join(''):'<p>Atal honetarako ez dago oraindik azalpen berezirik. Ikus liburuko erreferentzia.</p>'))
   },
   gSources:()=>popup('Iturriak eta irizpideak','<p><b>Ilari Zubiri eta Entzi Zubiri.</b> <i>Euskal Gramatika Osoa</i>. IkasBook, 3. argitalpena, 2012. Fitxetan § ikurrak atal zenbakia adierazten du. Orrialdeak liburuarenak dira.</p><p>HitzBirak sortu ditu ikasgaiak eta mailen araberako ibilbideak. Mailak ikasteko orientabideak dira. Ez dira azterketa bateko eduki ofizialen zerrenda.</p><p>Hizkera bat baino gehiago egokia denean, erreparatu testuinguruari. Eredu jakin bat gogoratzeko ariketetan, adibideko forma zehatza eskatzen da.</p><p>Sustraiko artikuluek erabilera, adibideak eta azalpen osagarriak biltzen dituzte. Zalantza arauemaileetarako, ikusi Euskaltzaindiaren indarreko arauak.</p><div class="rail">'+link('https://www.euskaltzaindia.eus/','Euskaltzaindia')+link('https://www.habe.euskadi.eus/helduen-euskalduntzearen-oinarrizko-curriculuma-heoc/webhabe00-edukiak/eu/','HABE · HEOC')+'</div>')
  };

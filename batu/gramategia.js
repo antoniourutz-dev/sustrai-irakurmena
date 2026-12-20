@@ -6,9 +6,9 @@ function createGramategia(env,subjects,norm){
  const families=HBAtalak.families;
  const group=u=>u.split('.').slice(0,2).join('.');
  const family=u=>families.find(x=>x[0]===group(u));
- const rows=HBAtalak.rows.map(([unit,page,level,title,slot,other,why])=>{
+ const rows=HBAtalak.rows.map(([unit,page,level,title,slot,other,why,second,alt,tip])=>{
   const [,heading,note,near,formal]=family(unit);
-  return norm({kind:4,unit,page,level,title,slot,other,why,id:'argi-'+unit,subject:+unit[0],desc:why,note,tags:[slot,heading].join(' '),sample:slot.replace(/[\[\]]/g,''),near,formal});
+  return norm({kind:4,unit,page,level,title,slot,other,why,id:'argi-'+unit,subject:+unit[0],desc:why,note,second,alt,tip,tags:[slot,heading,second,tip].join(' '),sample:slot.replace(/[\[\]]/g,''),pair:second.replace(/[\[\]]/g,''),near,formal});
  });
  const row=id=>rows.find(r=>r.id===id);
  const count=items=>items.filter(x=>db.gram.done[x.id]).length;
@@ -20,6 +20,13 @@ function createGramategia(env,subjects,norm){
   return B.choice(id,slot.replace(whole,'_____'),answer,alts,why,{name,type:'grammar',...extra})
  }
  const question=r=>gap('gaia.'+r.unit,r.title,r.slot,[r.other],r.why,{lesson:r.id});
+ const transfer=r=>gap('beste.'+r.unit,r.title,r.second,[r.alt],r.tip,{lesson:r.id,second:true});
+ function record(q,ok){
+  if(!ok||!q.lesson?.startsWith('argi-')||q.model||q.extension)return;
+  const steps=db.gram.steps??={};
+  steps[q.lesson]=(steps[q.lesson]||0)|(q.second?2:1);
+  if(steps[q.lesson]===3)db.gram.done[q.lesson]=today()||1;
+ }
  const repair=([k,title,note,,,slot,wrong])=>gap('zuz.'+k,title,slot,[wrong],note,{lesson:rows.find(r=>group(r.unit)===k).id,extension:true});
  const examSet=e=>e.set.map(([u,slot,b,c,reason],i)=>gap('froga.'+e.id+'.'+i,e.name+' · '+e.title,slot,[b,c],reason,{lesson:'argi-'+u,extension:true}));
  const title=(cap,h,sub='')=>'<div class="m-head"><div class="eyebrow">'+esc(cap)+'</div><h1>'+esc(h)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>';
@@ -30,8 +37,9 @@ function createGramategia(env,subjects,norm){
  const values=m=>active.get(m.id)||m.axes.map(()=>0);
  const model=id=>modes.find(m=>m.id===id)||modes[0];
  function sentence(z,prev){
-  const old=prev?prev.stem.split(' '):[];
-  return '<span class="m-stem">'+z.stem.split(' ').map((word,i)=>prev&&old[i]!==word?'<em>'+esc(word)+'</em>':esc(word)).join(' ')+'</span> <mark>'+esc(z.answer)+'</mark>'+esc(z.tail)
+  const old=prev?prev.stem.split(' '):[],current=z.stem.split(' ');let a=0,b=0;
+  if(prev){while(a<old.length&&a<current.length&&old[a]===current[a])a++;while(b<Math.min(old.length,current.length)-a&&old[old.length-1-b]===current[current.length-1-b])b++}
+  return '<span class="m-stem">'+current.map((word,i)=>prev&&i>=a&&i<current.length-b?'<em>'+esc(word)+'</em>':esc(word)).join(' ')+'</span> <mark>'+esc(z.answer)+'</mark>'+esc(z.tail)
  }
  function portal(lv){
   const m=model(story[D.levels.indexOf(lv)]),v=values(m),items=rows.filter(r=>r.level===lv);
@@ -52,7 +60,7 @@ function createGramategia(env,subjects,norm){
   const m=mode,v=values(m),z=result(m,v),ref=row(z.lesson);
   return '<div class="m-scene"><div class="m-live"><div class="m-kicker"><span class="m-dot"></span> '+esc(m.name)+'</div><div role="status" aria-atomic="true"><div class="m-line">'+sentence(z,before)+'</div>'+
     (before?'<div class="m-prev"><span>Lehen</span> '+esc(before.line)+'</div>':'')+'<p>'+esc(z.why)+'</p></div><div class="m-fast">'+btn('mHear',I('sound',16)+'Entzun','m-flip')+(before?btn('mSwap',I('repeat',16)+'Trukatu','m-enter'):'')+'</div></div>'+
-    '<div class="m-control">'+m.axes.map(([key,opts],j)=>'<fieldset><legend>'+esc(key)+'</legend><div class="m-opts">'+opts.map((t,i)=>select('mAxis',j+':'+i,t,v[j]===i)).join('')+'</div></fieldset>').join('')+'</div></div>'+
+    '<div class="m-control" data-mode="'+m.id+'">'+m.axes.map(([key,opts],j)=>'<fieldset><legend>'+esc(key)+'</legend><div class="m-opts">'+opts.map((t,i)=>select('mAxis',j+':'+i,t,v[j]===i)).join('')+'</div></fieldset>').join('')+'</div></div>'+
     '<div class="m-rail">'+btn('mDrill','Probatu zeure burua'+I('arrow',16),'primary')+btn('mExpand',overview?'Ezkutatu taula':'Ikusi paradigma osoa','soft')+goto(ref,ref.title,'back')+'</div>'+(overview?table(m,v):'');
  }
  function live(k){
@@ -65,6 +73,7 @@ function createGramategia(env,subjects,norm){
   active.set(mode.id,v);const el=$('mStage'),scroll=el.querySelector('.m-table')?.scrollLeft||0;
   el.innerHTML=controls();if(el.querySelector('.m-table'))el.querySelector('.m-table').scrollLeft=scroll;
   el.querySelector(selector)?.focus({preventScroll:true});
+  if(selector.includes('mAxis')&&window.innerWidth<701&&el.querySelector('.m-line').getBoundingClientRect().top<6)el.querySelector('.m-line').scrollIntoView({block:'start'});
  }
  function toModel(k){
   if(k==='4.11')return 'hika';
@@ -74,6 +83,16 @@ function createGramategia(env,subjects,norm){
   if(k==='4.2'||k==='4.5'||k==='4.6')return 'igorri';
   return ''
  }
+ // Reuse the notebook's schedule. Only mistakes due now appear here.
+ function weak(items){
+   const ids=new Set(items.map(x=>x.id));
+   return Object.values(db.reviews||{}).filter(x=>x.errors&&x.due<=today()&&ids.has(x.card?.lesson)).sort((a,b)=>b.errors-a.errors||a.due-b.due)
+ }
+ function reviewStrip(items,id){
+   const due=weak(items);if(!due.length)return '';
+   const first=row(due[0].card.lesson);
+   return '<div class="m-due"><div><div class="eyebrow">NIRE ZALANTZAK　·　'+due.length+'</div><p>'+esc(first.title)+'</p></div><div class="m-rail">'+goto(first,'Ikusi fitxa','back')+btn('mReview',I('repeat',16)+'Berrikusi ('+Math.min(6,due.length)+')','soft',id)+'</div></div>'
+ }
  const path=(k,l=focusLevel)=>'#atal/'+k+(l?'~'+l:'');
  const meter=items=>'<span class="m-meter">'+count(items)+' / '+items.length+'<progress max="'+items.length+'" value="'+count(items)+'"></progress></span>';
  function map(arg=''){
@@ -82,8 +101,8 @@ function createGramategia(env,subjects,norm){
   const chips='<div class="m-choices">'+['',...D.levels].filter(l=>!l||all.some(t=>t.level===l)).map(l=>link(path(f?id:'denak',l),l||'Denak',l===focusLevel?'m-here':'')).join('')+'</div>';
   if(!f){
    const next=items.find(r=>!db.gram.done[r.id])||items[0];
-   show(start('atal')+title('GRAMATIKA　 /　 '+items.length+' ARIKETA','Atalez atal','Aukeratu maila edo arakatu gai guztiak. Asmatutako ariketek erakusten dute egindako bidea.')+
-    chips+'<div class="m-track">'+meter(items)+goto(next,(count(items)===items.length?'Berrikusi':'Jarraitu')+' · '+next.title,'primary')+'</div><div class="m-index">'+
+   show(start('atal')+title('GRAMATIKA　 /　 '+items.length+' GAI','Atalez atal','Aukeratu maila edo arakatu gai guztiak. Bi egoerak asmatzean, gaia landutzat joko da.')+
+    chips+reviewStrip(items,'denak')+'<div class="m-track">'+meter(items)+goto(next,(count(items)===items.length?'Berrikusi':'Jarraitu')+' · '+next.title,'primary')+'</div><div class="m-index">'+
     subjects.slice(1).map((name,i)=>{
      const set=items.filter(t=>t.subject===i+1);if(!set.length)return '';
      return '<section><h2><i>0'+(i+1)+'</i>'+esc(name)+'</h2>'+families.filter(t=>t[0].startsWith(i+1+'.')).map(([key,label])=>{
@@ -92,7 +111,7 @@ function createGramategia(env,subjects,norm){
      }).join('')+'</section>';
     }).join('')+'</div></section>');return
   }
-  show(start('atal')+link(path('denak'),I('back',15)+'Gai guztiak','back')+title(subjects[+id[0]]+'　 /　 § '+id,f[1])+chips+
+  show(start('atal')+link(path('denak'),I('back',15)+'Gai guztiak','back')+title(subjects[+id[0]]+'　 /　 § '+id,f[1])+chips+reviewStrip(items,id)+
     (items.length?'<div class="m-track">'+meter(items)+btn('mBlock','Landu multzoa'+I('play',16),'primary',id)+'</div>'+
     '<div class="m-list">'+items.map(t=>link('#fitxa/'+t.id,hint(t.level)+'<b>'+esc(t.title)+'</b><small>§ '+t.unit+'</small>'+I(db.gram.done[t.id]?'ok':'arrow',18),'m-unit')).join('')+'</div>':link(path(id,''),'Ikusi maila guztiak'))+
     (toModel(id)?link('#bizi/'+toModel(id),'Probatu laborategian '+I('arrow',16),'back'):'')+'</section>');
@@ -101,15 +120,18 @@ function createGramategia(env,subjects,norm){
   return '<div class="m-opts">'+select('mReg',r.id+':0','Lagunartean',!formal)+select('mReg',r.id+':1','Idazkera zainduan',formal)+'</div><p class="m-example" aria-live="polite">'+esc(formal?r.formal:r.near)+'</p>'+
    '<div class="rail">'+btn('mRead',I('sound',16)+'Entzun','soft tiny')+btn('mPair','Biak alderatu','plain tiny',r.id)+'</div>'
  }
+ function task(q){
+   pending=q;
+   return '<div class="eyebrow">'+(q.second?'02 / 02　 ·　 BESTE EGOERA BATEAN':'01 / 02　 ·　 AUKERATU')+'</div><p class="m-question">'+esc(q.prompt)+'</p><div class="g-actions">'+q.options.map(a=>btn('mPick',esc(a),'soft',a)).join('')+'</div><div id="mFeed" role="status"></div>'
+ }
  function article(r){
   const k=group(r.unit),f=family(r.unit),q=question(r),l=focusLevel===r.level?focusLevel:'';
-  pending=q;
   const items=rows.filter(t=>group(t.unit)===k&&(!l||t.level===l));
   const others=items.slice(items.indexOf(r)+1).concat(items.slice(0,items.indexOf(r)));
   const next=others.find(t=>!db.gram.done[t.id])||others[0],m=toModel(k);
   return link(path(k,l),I('back',15)+esc(f[1]),'back')+
-   '<section class="m-drill"><div class="eyebrow">AUKERATU TESTUINGURUAREN ARABERA</div><p class="m-question">'+esc(q.prompt)+'</p><div class="g-actions">'+q.options.map(a=>btn('mPick',esc(a),'soft',a)).join('')+'</div><div id="mFeed" role="status"></div></section>'+
-   '<details class="m-note" id="mWhy"><summary>Azalpena eta adibidea</summary><p>'+esc(r.why)+'</p><p class="m-example">'+esc(r.sample)+'</p></details>'+
+   '<section class="m-drill" id="mExercise" tabindex="-1">'+task(q)+'</section>'+
+   '<details class="m-note" id="mWhy"><summary>Bi egoerak alderatu</summary><small>01</small><p class="m-example">'+esc(r.sample)+'</p><p>'+esc(r.why)+'</p><small>02</small><p class="m-example">'+esc(r.pair)+'</p><p>'+esc(r.tip)+'</p></details>'+
    '<h2>Kontuz honekin</h2><p>'+esc(r.note)+'</p>'+btn('mFix','Zuzendu beste esaldi bat','soft tiny',k)+
    '<h2>Nori ari zatzaizkio?</h2><p class="meta">'+esc(f[1])+' · Taldeko bi eredu, egoeraren arabera.</p><div id="mReg">'+reg(r)+'</div>'+
    '<div class="m-rail">'+btn('gOwn',I('edit',16)+'Nire esaldia','primary',r.id)+(m?link('#bizi/'+m,'Esaldi bizia','soft'):'')+link('#erronka','Azterketak','back')+'</div>'+
@@ -143,22 +165,32 @@ function createGramategia(env,subjects,norm){
    const more=indices(m).filter(a=>a.join('')!==v.join('')).map(a=>drill(B,m,a));
    quiz([first,...B.select(more,4,db.seen)],m.name,{task:'grammar',return:'bizi/'+m.id,continue:()=>{location.hash='fitxa/'+first.lesson}});
   },
+  mReview:k=>{
+   const due=weak(rows.filter(r=>(k==='denak'||group(r.unit)===k)&&(!focusLevel||r.level===focusLevel))).slice(0,6);
+   if(!due.length)return map(path(k).slice(6));
+   quiz(due.map(x=>B.again(x.card)),'Nire zalantzak',{task:'grammar',return:path(k).slice(1),continue:()=>{location.hash='fitxa/'+due[0].card.lesson}})
+  },
   mBlock:k=>{
-   const pool=rows.filter(r=>group(r.unit)===k&&(!focusLevel||r.level===focusLevel)).map(question);
+   const pool=rows.filter(r=>group(r.unit)===k&&(!focusLevel||r.level===focusLevel)).flatMap(r=>[question(r),transfer(r)]);
    quiz(B.select(pool,Math.min(8,pool.length),db.seen),family(k)[1],{task:'grammar',return:path(k).slice(1),continue:()=>actions.mFix(k)});
   },
   mPick:v=>{
    const q=pending;if(!q||!$('mFeed'))return;pending=null;
    const ok=q.answer===v;
    for(const el of root.querySelectorAll('[data-act=mPick]')){el.disabled=true;el.classList.toggle('g-correct',el.dataset.val===q.answer);el.classList.toggle('g-miss',!ok&&el.dataset.val===v)}
-   B.record(db,q,ok,today());if(ok)db.gram.done[q.lesson]=today()||1;db.seen.push(q.id);save();
+   B.record(db,q,ok,today());record(q,ok);db.seen.push(q.id);save();
    $('mFeed').innerHTML='<div class="response '+(ok?'':'miss')+'"><strong>'+(ok?'Bikain!':'Erantzuna · '+esc(q.answer))+'</strong><p>'+esc(q.why)+'</p></div>'+
-      btn('mRecall','Idatzi oroimenez '+I('arrow',16),'primary',q.lesson);
+      (q.second?btn('mRecall','Idatzi biak oroimenez '+I('arrow',16),'primary',q.lesson):btn('mSecond','Aldatu egoera '+I('arrow',16),'primary',q.lesson));
+   if(q.second)$('mWhy').open=true;
    $('mFeed').scrollIntoView({block:'nearest'});
   },
+  mSecond:id=>{
+   const panel=$('mExercise');if(!panel)return;
+   $('mWhy').open=false;panel.innerHTML=task(transfer(row(id)));panel.focus({preventScroll:true});panel.scrollIntoView({block:'nearest'});
+  },
   mRecall:id=>{
-   const r=row(id),q=question(r);
-   quiz([{...q,id:'buruz.'+r.unit,options:[],context:'Idatzi ikusi berri duzun aukera zehatza.'}],r.title,{task:'grammar',return:'fitxa/'+id,continue:()=>actions.mFix(group(r.unit))})
+   const r=row(id);
+   quiz([question(r),transfer(r)].map(q=>({...q,id:'buruz.'+q.id,options:[],context:'Idatzi ikusi berri duzun aukera zehatza.'})),r.title,{task:'grammar',return:'fitxa/'+id,continue:()=>actions.mFix(group(r.unit))})
   },
   mReg:v=>{const [id,i]=v.split(':');$('mReg').innerHTML=reg(row(id),i==='1');$('mReg').querySelector('[aria-pressed=true]').focus({preventScroll:true})},
   mRead:()=>speak(1,$('mReg').querySelector('.m-example').textContent),
@@ -167,5 +199,5 @@ function createGramategia(env,subjects,norm){
   mTask:i=>work(chosen,Number(i)),
   mTest:v=>{const e=chosen,t=v==='test';quiz(B.shuffle(examSet(e)),e.name+' · '+e.title,{task:'grammar',time:t?240:0,test:t,return:'erronka/'+e.id,continue:()=>work(e,0)})}
  };
- return {rows,families,question,repair,examSet,portal,article,map,live,exam,actions};
+ return {rows,families,question,transfer,record,repair,examSet,portal,article,map,live,exam,actions};
 }

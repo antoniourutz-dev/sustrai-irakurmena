@@ -187,8 +187,17 @@ try{
  await p.locator('[data-hari=type]').selectOption('open');assert.equal(await p.locator('.h-item').count(),11);
  await click('hStart');await p.locator('textarea#typed').waitFor();await sized();
  await p.locator('#typed').fill('Beste saio batean berrikusiko dut.');await p.locator('#fill button').click();await click('hLater');
- await at('ariketak/20','.h-item');await p.locator('[data-hari=state]').selectOption('review');assert.equal(await p.locator('.h-due').count(),1);
+ await p.locator('a.back[href="#ariketak/20"]').click();await p.locator('.h-item').first().waitFor();await p.locator('[data-hari=state]').selectOption('review');assert.equal(await p.locator('.h-due').count(),1);
  await click('hClear');assert.equal(await p.locator('.h-item').count(),51);
+ await p.locator('a[href="#ariketak/20-idatziz"]').click();await p.locator('#draft').waitFor();
+ assert(!(await p.locator('#record').isVisible()));await p.locator('#draft').fill('Azken autobusa goizegi atera zen.');await click('compare');
+ await p.locator('#reply .reply').filter({hasText:'Zazpi'}).waitFor();await p.reload();
+ await p.locator('#reply .reply').waitFor();await p.locator('#draft').fill('Proba egin dezagun.');await click('compare');
+ await p.locator('#check').waitFor();assert.equal(await p.locator('#check label.check').count(),3);await sized();
+ await click('complete');await p.locator('a.back[href="#ariketak/20"]').click();await p.locator('.h-case').waitFor();
+ await at('ariketak/17-ahoz','#record');await click('before');await click('compare');await p.locator('#reply .reply').waitFor();
+ await click('before');await click('compare');await p.locator('#check').waitFor();await sized();
+ await at('ariketak/13-1','.h-item');assert.equal(await p.locator('.h-item').count(),14);await click('hClear');assert.equal(await p.locator('.h-item').count(),69);
  console.log('BATU_HARIAK_UI navigation, filters, retry, production, privacy and saved progress OK');
  console.log('BATU_SAKON filter, ordering, recall, progress, workshop, transformations, writing and speaking OK');
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});

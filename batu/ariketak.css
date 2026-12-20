@@ -32,3 +32,8 @@
 #fill.h-open button{justify-self:start}
 @media(max-width:850px){.h-band{grid-template-columns:1fr 1fr}.h-band h2{grid-column:1/-1;max-width:none}.h-filter{grid-template-columns:1fr 1fr}.h-cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:580px){.h-door{padding:16px;margin:14px 0 21px;gap:11px}.h-band{grid-template-columns:minmax(0,1fr);gap:8px}.h-sheet{display:grid;gap:16px}.h-sheet .tiny{font-size:13px;padding:8px 10px}.h-count{display:flex;gap:10px;align-items:center;padding:11px;min-width:0}.h-count strong{font-size:20px;white-space:nowrap}.h-count span,.h-count small{font-size:12px;white-space:nowrap}.h-count progress{width:auto;min-width:0;flex:1}.h-filter{gap:9px}.h-filter label:first-child,.h-filter label:nth-child(2){grid-column:1/-1}.h-filter select{padding:9px 6px}.h-tools span{width:100%}.h-item,.h-pair{padding:14px;gap:11px}.h-info b{font-size:20px}.h-item small{letter-spacing:.025em}.h-num{min-width:36px;min-height:36px;font-size:14px}}
+
+.h-case{background:#fffaf0;border:1px solid #e8dfcd;display:flex;align-items:center;gap:14px;justify-content:space-between;border-radius:18px;padding:20px;margin:0 0 22px}
+.h-case>div:first-child{min-width:0}.h-case .rail{flex:none}.h-case h2{color:#073f3c;font:620 26px/1.14 var(--serif);margin:7px 0}.h-case p{font-size:15px;line-height:1.55;margin:6px 0 12px;max-width:65ch}
+.h-case small{color:#863a1e;font-size:11px;font-weight:750;letter-spacing:.08em}.h-prep{display:flex;gap:4px 11px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}.h-ref{text-decoration:underline;text-underline-offset:3px;color:#0e614b;padding:6px 0}
+@media(max-width:850px){.h-case{display:block;padding:16px}.h-case .rail{margin-top:14px}}

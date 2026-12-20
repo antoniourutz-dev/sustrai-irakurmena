@@ -13,7 +13,7 @@ function createHari(env,volumes,mission,byUnit){
      const ref=v.num+'.'+(i+1);
      return {id:'hari.'+ref,ref,n:i+1,num:v.num,lv:v.lv,theme:v.theme,guide:byUnit.get(v.items[group-1].unit).id,group,title,topic:topics[group-1],type,answer,wrong,prompt,model,why}
    });
-   return {num:v.num,lv:v.lv,theme:v.theme,title:v.title,topics,list}
+   return {num:v.num,lv:v.lv,theme:v.theme,title:v.title,topics,list,story:HBElkarrizketak.find(t=>t.n===v.num)}
  });
  const rows=books.flatMap(b=>b.list),map=new Map(rows.map(x=>[x.ref,x]));
  const book=n=>books.find(b=>b.num===Number(n));
@@ -90,14 +90,30 @@ function createHari(env,volumes,mission,byUnit){
      (n?btn('hStart',I('play',16)+'Hasi saioa · '+Math.min(5,n),'primary',b.num):'')+btn('hClear','Garbitu','plain tiny',b.num)+'</div>'+
      (n?'<div class="h-cards">'+xs.map(t=>link(route(t.ref),'<span class="h-num">'+String(t.n).padStart(2,'0')+'</span><span class="h-info"><small>'+esc(t.topic)+'</small><b>'+esc(t.title)+'</b><span>'+modeNames[t.type]+'　·　'+status(t)+'</span></span>'+I(passed(t)?'ok':result(t)===-1?'repeat':'arrow',18),'h-item '+(passed(t)?'h-ok':result(t)===-1?'h-due':''))).join('')+'</div>':'<p>Ez dago emaitzarik. Saiatu beste hitz batekin edo garbitu iragazkiak.</p>')
  }
+ function challenge(b){
+   const t=b.story;
+   return '<aside class="h-case"><div><small>BI TXANDATAN　·　'+b.lv+'</small><h2>'+esc(t.title)+'</h2>'+
+    '<p>'+esc(t.lead)+'</p><div class="h-prep"><span>Prestatzeko</span>'+t.refs.map(k=>link(route(b.num+'.'+k),k+'. '+esc(b.list[k-1].title),'h-ref')).join('')+'</div></div>'+
+    '<div class="rail">'+link(route(b.num+'-ahoz'),I('mic',16)+'Ahoz','primary')+link(route(b.num+'-idatziz'),I('edit',16)+'Idatziz','soft')+'</div></aside>'
+ }
+ function dialogue(b,oral){
+   const t=b.story;
+   env.produce({...t,id:'hari-kasua-'+b.num+(oral?'-ahoz':'-idatziz'),tag:b.lv+' · '+b.num+' · '+(oral?'AHOZ':'IDATZIZ')+' · 2 TXANDA',
+     task:oral?'talk':'note',back:'ariketak/'+b.num,oral,textOnly:!oral,
+     lead:t.lead+
+       '\n\n'+(oral?'Grabatu edo esan ozen lehen erantzuna.':'Idatzi lehen erantzuna.')+' Gero, irakurri solaskidearen mezua eta egokitu zure proposamena.',
+     model:'1. txanda\n'+t.model,second:'2. txanda\n'+t.second,
+     extra:'HitzBirak sortutako egoera da. Amaitzean, saiatu berriro eredua begiratu gabe.'})
+ }
  function page(arg){
    if(map.has(arg)){const t=map.get(arg);run([t],book(t.num));return}
    const [id,g]=String(arg||'').split('-'),b=book(id);if(!b)return overview();
+   if(g==='ahoz'||g==='idatziz')return dialogue(b,g==='ahoz');
    if(g&&b.topics[+g-1])filters.set(b.num,{...initial(),group:g});
    const f=filter(b.num),other=b.num<17?b.num+4:b.num-4;
    show('<section class="g-wrap h-map">'+back('ariketak','Koaderno guztiak')+'<div class="h-sheet"><div><div class="eyebrow">'+b.lv+'　·　'+b.num+'. KOADERNOA</div><h1>'+esc(b.theme)+'</h1><p>'+esc(b.title)+'</p><div class="rail">'+link(route(other),book(other).lv+' mailan '+I('arrow',16),'soft tiny')+link('#koadernoak/'+b.num,'Lantegira','soft tiny')+'</div></div>'+
     '<div class="h-count"><strong>'+done(b.list)+' <small>/ '+b.list.length+'</small></strong><progress value="'+done(b.list)+'" max="'+b.list.length+'" aria-label="Landutako ariketak"></progress><span>'+b.list.filter(t=>result(t)===-1).length+' berrikusteko</span></div></div>'+
-    '<div class="h-filter"><label>Bilatu<input type="search" data-hari="q" id="hSearch" placeholder="Hitza edo zenbakia" value="'+esc(f.q)+'"></label>'+
+    challenge(b)+'<div class="h-filter"><label>Bilatu<input type="search" data-hari="q" id="hSearch" placeholder="Hitza edo zenbakia" value="'+esc(f.q)+'"></label>'+
     select('group','Gaia',[['','Gai guztiak'],...b.topics.map((v,i)=>[i+1,v])],f.group)+select('type','Ariketa mota',[['','Mota guztiak'],...Object.entries(modeNames)],f.type)+select('state','Egoera',modes,f.state)+'</div>'+
     '<p class="h-help">Saioan, zalantzak lehenik eta ariketa berriak gero. «Osatu» ariketetan eredu zehatz bat bilatzen dugu. Ekoizpenetan, alderatu zure erantzuna ereduarekin eta aukeratu berriro landu nahi duzun.</p><div id="hList"></div>'+
     '<p class="g-bib">Erreferentzia · Elkar, <i>Gramatika. Lan-koadernoa</i>, '+b.num+'. HitzBiraren ariketa propioak dira. Zenbakia erreferentzia da. '+esc(note({ref:b.num===17?'17.72':b.num===20?'20.4':''}))+'</p></section>');
@@ -105,7 +121,7 @@ function createHari(env,volumes,mission,byUnit){
    draw(b)
  }
  const actions={
-   hStart:n=>{const b=book(n);run(series(filtered(b)),b)},
+   hStart:n=>{const b=book(n),list=series(filtered(b));if(!list.length)return;history.pushState(null,'',route(n+'-saioa'));run(list,b)},
    hClear:n=>{filters.delete(+n);if(location.hash.includes('-'))history.replaceState(null,'',route(n));page(n);document.getElementById('hSearch')?.focus()},
    hRead:ref=>reflect(ref,'read'),hLater:ref=>reflect(ref,'later')
  };

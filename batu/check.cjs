@@ -35,6 +35,10 @@ const g=createHBGrammar({B:b,D:d,bank,btn:()=>'',db:{lv:'C1'}});
  assert.equal(new Set(h.rows.map(t=>t.num+'-'+t.group)).size,130);
  for(const [i,n] of [69,84,66,59,75,65,65,51].entries()){
    const book=h.books[i];assert.equal(book.num,13+i);assert.equal(book.list.length,n);
+   assert.equal(book.story.n,book.num);assert.equal(book.story.criteria.length,3);
+   assert(book.story.model.length>110&&book.story.second.length>110&&book.story.reply&&book.story.checks);
+   assert.equal(new Set(book.story.refs).size,3);
+   for(const k of book.story.refs)assert(book.list[k-1]);
    assert.equal(book.topics.length,s.volumes[i].items.length);
    for(const [j,t] of book.list.entries()){
      assert.equal(t.ref,book.num+'.'+(j+1));assert(t.topic&&t.guide&&t.why.length>=15,t.ref);
@@ -54,7 +58,7 @@ const g=createHBGrammar({B:b,D:d,bank,btn:()=>'',db:{lv:'C1'}});
  const sample=h.task(h.rows[4]);h.record(sample,false);
  assert.equal(h.series(h.rows)[0].id,sample.id);
  assert.equal(h.series(h.rows).length,5);
- console.log('BATU_HARIAK 534 original tasks, 130 groups and 8 book indexes OK');
+ console.log('BATU_HARIAK 534 original tasks, 130 groups and 8 book indexes and 8 two-turn cases OK');
 }
 
  assert.equal(s.rows.length,613);

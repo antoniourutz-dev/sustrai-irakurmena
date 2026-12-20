@@ -39,7 +39,13 @@ try{
    await p.setViewportSize({width:w,height:w===1440?950:844});
    await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
    console.log('BATU_SCREEN',w,await p.locator('.hero').boundingBox());
-   for(const [h,s] of [['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
+   if([390,1440].includes(w)){
+     for(const [page,sel,name] of [['lib/C1','.g-open','map'],['fitxa/kontzesioa-c1','.g-drill','entry']]){
+       await at(page,sel);await p.evaluate(()=>document.fonts.ready);
+       await fs.writeFile('dist/batu/qa-'+name+'-'+w+'.txt',(await p.screenshot({type:'jpeg',quality:68})).toString('base64'));
+     }
+   }
+   for(const [h,s] of [['lib','.g-open'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
  }
  await p.setViewportSize({width:390,height:844});
  await at('home','.hero');
@@ -70,7 +76,21 @@ try{
  await at('life','#sms');await click('life');await p.locator('#draft').waitFor();
  await at('custom','#theme');await click('custom');await click('pick');await click('next');
  await at('lab','#sys');await click('verb');await p.locator('#typed').fill('naiz');await p.locator('#fill button').click();
- await at('lib','#finder');await p.locator('#finder').fill('nahiz eta');await p.locator('.sheet summary').first().click();await p.locator('.sheet[open] [data-act=ruletry]').first().scrollIntoViewIfNeeded();await click('ruletry');await click('pick');await click('next');
+ await at('lib','#finder');await p.locator('[data-act=gLv][data-val=C1]').click();assert.equal(await p.locator('.g-row').count(),12);
+ await p.locator('#finder').fill('nahiz eta');await p.locator('.g-row[href="#fitxa/kontzesioa-c1"]').first().click();
+ await click('gPin');await p.locator('[data-act=gAnswer][data-val="arren"]').click();await click('gRecall');
+ await p.locator('#typed').fill('egin egingo dugu');await p.locator('#fill button').click();await click('next');
+ await p.locator('[data-act=extend]').waitFor();await at('lib','#finder');await click('gTab',3);
+ await p.locator('.g-row[href="#fitxa/kontzesioa-c1"]').waitFor();await click('gTab',1);assert.equal(await p.locator('.g-shelf').count(),8);await click('gTab',2);
+ await p.waitForFunction(()=>parseInt(document.querySelector('.g-crumb span')?.innerText)>200,null,{timeout:8500}).catch(()=>{});
+ const total=await p.locator('.g-crumb span').innerText();console.log('BATU_GRAMMAR index',total);
+ if(await p.locator('.g-wrap').count()&&parseInt(total)>220){
+   await at('fitxa/ed-b2_kontzesiboak_nahiz_arren_bada_ere','.g-moretext');
+   console.log('BATU_GRAMMAR B2 sections',await p.locator('.g-moretext').count(),'examples',await p.locator('.g-ex').count());await sized();
+ }
+ await at('lib','#finder');await click('gTab');await p.locator('[data-act=gLv][data-val=C1]').click();
+ assert.equal(await p.locator('.g-crumb progress').getAttribute('value'),'1');
+ console.log('BATU_GRAMMAR path, subject, search, save, answer and recall OK');
  await at('exam','#catalogDetails');await p.locator('#catalogDetails summary').click();await p.locator('#officialList:not(:empty)').waitFor();
  await p.waitForFunction(()=>document.querySelector('#officialList')?.textContent!=='…',null,{timeout:10000}).catch(()=>{});
  console.log('BATU_LEXIKOA guest public tasks',await p.locator('#officialList a').count());

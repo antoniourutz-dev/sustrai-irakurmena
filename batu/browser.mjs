@@ -18,12 +18,15 @@ const server=createServer(async (req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
+const audioChecks=Promise.all([...new Set((await fs.readFile('batu/content.js','utf8')).match(/https:[^"]*?\.mp3/g))].map(async url=>{
+ try{const r=await fetch(url,{headers:{Range:'bytes=0-2047'},signal:AbortSignal.timeout(12000)});const type=r.headers.get('content-type');await r.body?.cancel();return r.ok&&/audio|octet/.test(type)?true:[url.split('/').pop(),r.status,type]}catch(e){return [url.split('/').pop(),e.message]}
+}));
 const browser=await chromium.launch({executablePath:await bin.executablePath(),args:bin.args,headless:true});
 try{
  const ctx=await browser.newContext({serviceWorkers:'block'}),p=await ctx.newPage();
  p.setDefaultTimeout(7500);
  const errors=[];
- p.on('pageerror',err=>errors.push(err.message));
+ p.on('pageerror',err=>errors.push(err.stack?.slice(0,300)||err.message));
  p.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)errors.push(r.status()+' '+r.url().slice(origin.length))});
  await p.route('**/*',route=>{
    const url=route.request().url();
@@ -35,6 +38,10 @@ try{
  for(const w of [390,820,1440,350]){
    await p.setViewportSize({width:w,height:w===1440?950:844});
    await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
+   if([1440,390,820].includes(w)){
+     await p.waitForLoadState('load');
+     await fs.writeFile('dist/batu/test-'+w+'.txt',(await p.screenshot({type:'jpeg',quality:67})).toString('base64'));
+   }
    console.log('BATU_SCREEN',w,await p.locator('.hero').boundingBox());
    for(const [h,s] of [['practice','.resource'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
  }
@@ -60,6 +67,7 @@ try{
  await at('audio/0','#track');await at('notes','.stat');
  assert((await p.locator('details').count())>=3);
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
+ const audio=await audioChecks;console.log('BATU_MEDIA',audio.filter(x=>x===true).length,audio.filter(x=>x!==true));
  console.log('BATU_BIRA',await p.locator('#app').innerText().then(s=>s.slice(0,70)));
  console.log('BATU_BROWSER',errors.length,errors.slice(0,8));assert.equal(errors.length,0);
 } finally {await browser.close();server.close()}

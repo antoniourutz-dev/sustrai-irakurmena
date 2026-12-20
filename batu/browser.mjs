@@ -21,7 +21,7 @@ const origin='http://127.0.0.1:'+server.address().port;
 const audioChecks=Promise.all([...new Set((await fs.readFile('batu/content.js','utf8')).match(/https:[^"]*?\.mp3/g))].map(async url=>{
  for(let attempt=0;attempt<2;attempt++)try{const r=await fetch(url,{headers:{Range:'bytes=0-2047'},signal:AbortSignal.timeout(12000)});const type=r.headers.get('content-type');await r.body?.cancel();return r.ok&&/audio|octet/.test(type)?true:[url.split('/').pop(),r.status,type]}catch(e){if(attempt)return [url.split('/').pop(),e.message]}
 }));
-const browser=await chromium.launch({executablePath:await bin.executablePath(),args:bin.args,headless:true});
+const browser=await chromium.launch({executablePath:await bin.executablePath(),args:[...bin.args,'--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'],headless:true});
 try{
  const ctx=await browser.newContext({serviceWorkers:'block'}),p=await ctx.newPage();
  p.setDefaultTimeout(7500);
@@ -50,7 +50,10 @@ try{
  await p.locator('#draft').fill('Kaixo, Ane! Zurea da gutuna?');
  await click('compare');await click('complete');await p.locator('.quote').waitFor();
  await at('review','.answers');await click('pick');await click('next');
- await at('talk','#draft');await p.locator('#draft').fill('Kafea');await click('compare');await p.locator('#reply .reply').waitFor();
+ await at('talk','#draft');await click('record');await p.locator('#record.hot').waitFor();
+ await p.waitForTimeout(500);await click('record');await p.locator('#playback audio').waitFor();
+ assert(await p.locator('#playback audio').evaluate(a=>a.src.startsWith('blob:')));console.log('BATU_RECORDER browser synthetic microphone OK');
+ await p.locator('#draft').fill('Kafea');await click('compare');await p.locator('#reply .reply').waitFor();
  await p.locator('#draft').fill('Ura');await p.reload();await p.locator('#reply .reply').waitFor();assert.equal(await p.locator('#draft').inputValue(),'Ura');await click('compare');await click('complete');
  await at('scene/16','.option');await click('pick');await click('next');await click('reveal');await sized();
  const piece=async i=>p.locator('[data-act=chunk][data-val="'+i+'"]').click();
@@ -71,17 +74,19 @@ try{
  console.log('BATU_LEXIKOA guest public tasks',await p.locator('#officialList a').count());
  await click('org',1);await p.waitForURL('**/#exam/IVAP');await p.locator('.integrated h2').filter({hasText:'Aretorik gabe'}).waitFor();await p.locator('#catalogDetails summary').click();await p.waitForFunction(()=>document.querySelector('#officialList')?.textContent!=='…',null,{timeout:10000}).catch(()=>{});
  console.log('BATU_LEXIKOA IVAP',await p.locator('#officialList a').count());
- await click('org',2);await p.locator('.integrated h2').filter({hasText:'Oinezkoen kalea'}).waitFor();await click('runCase');
+ await click('org',2);await p.locator('.integrated h2').filter({hasText:'Oinezkoen kalea'}).waitFor();await click('goal');await click('runCase');
  for(let i=0;i<3;i++)await click('pick');
  await click('extend');assert(!(await p.locator('#record').isVisible()));
  await p.locator('#draft').fill('Neurria egokia izan daiteke, baina zamalanak ere beharrezkoak dira.');await click('compare');await click('complete');await p.locator('[data-act=caseNext]').waitFor();
- await p.reload();await click('runCase');await p.locator('#stimulus').filter({hasText:'zamalanak ere'}).waitFor();
+ await p.reload();await at('home','a[href="#case/EGA"]');await p.locator('a[href="#case/EGA"]').click();await p.locator('#stimulus').filter({hasText:'zamalanak ere'}).waitFor();
  await p.locator('#draft').fill('Ordutegi mugatua proposatuko nuke.');await click('compare');await p.locator('#reply .reply').waitFor();
  await p.locator('#draft').fill('Sarbidea bermatu behar da.');await click('compare');await click('complete');
  await p.locator('a[href="#review"]').first().waitFor();console.log('BATU_EGA read, draft, resume, oral exchange and self-review OK');
  await p.reload();await p.locator('.integrated').waitFor();assert.equal(await p.locator('.integrated progress').getAttribute('value'),'3');await click('examQuiz');for(let i=0;i<10;i++)await click('pick');await p.locator('.reviewline').first().waitFor();
  await at('audio/0','#track');await at('notes','.stat');
  assert((await p.locator('details').count())>=3);
+ await at('write','#draft');for(let i=0;i<15;i++){await p.locator('#draft').fill('Gorde nire testua '+i);await click('copyDraft')}
+ await p.reload();await at('notes','.stat');assert((await p.locator('details').filter({hasText:'Gorde nire testua'}).count())===15);console.log('BATU_NOTEBOOK older drafts retained');
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
  assert(p.url().includes('/laborategia/'));assert.equal(await p.locator('.hb-brand-link').first().getAttribute('href'),'/batu/');
  const audio=await audioChecks;console.log('BATU_MEDIA',audio.filter(x=>x===true).length,audio.filter(x=>x!==true));

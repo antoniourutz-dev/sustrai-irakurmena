@@ -35,16 +35,10 @@ try{
  const click=async(a,n=0)=>p.locator('[data-act="'+a+'"]').nth(n).click();
  const at=async(r,selector)=>{await p.goto(origin+'/batu/#'+r,{waitUntil:'domcontentloaded'});await p.locator(selector).first().waitFor()};
  const sized=async()=>{const info=await p.evaluate(()=>[location.hash,innerWidth,document.documentElement.scrollWidth]);assert(info[1]>=info[2]-1,info.join(' '))};
- for(const w of [390,820,1440,350]){
+ for(const w of [390,820,944,1112,1440,350]){
    await p.setViewportSize({width:w,height:w===1440?950:844});
    await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
    console.log('BATU_SCREEN',w,await p.locator('.hero').boundingBox());
-   if([390,1440].includes(w)){
-     for(const [page,sel,name] of [['lib/C1','.g-open','map'],['fitxa/kontzesioa-c1','.g-drill','entry']]){
-       await at(page,sel);await p.evaluate(()=>document.fonts.ready);
-       await fs.writeFile('dist/batu/qa-'+name+'-'+w+'.txt',(await p.screenshot({type:'jpeg',quality:68})).toString('base64'));
-     }
-   }
    for(const [h,s] of [['lib','.g-open'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
  }
  await p.setViewportSize({width:390,height:844});
@@ -78,7 +72,13 @@ try{
  await at('lab','#sys');await click('verb');await p.locator('#typed').fill('naiz');await p.locator('#fill button').click();
  await at('lib','#finder');await p.locator('[data-act=gLv][data-val=C1]').click();assert.equal(await p.locator('.g-row').count(),12);
  await p.locator('#finder').fill('nahiz eta');await p.locator('.g-row[href="#fitxa/kontzesioa-c1"]').first().click();
- await click('gPin');await p.locator('[data-act=gAnswer][data-val="arren"]').click();await click('gRecall');
+ await click('gPin');await click('gSwitch',1);
+ assert((await p.locator('#gLine').innerText()).includes('kostuak gora egin du'));
+ await click('gCompare');assert.equal(await p.locator('#gAllLines p:visible').count(),3);await sized();
+ await click('gVariants');
+ for(let i=0;i<3;i++){await click('pick');await p.locator('#response .response p').waitFor();await sized();await click('next')}
+ await p.locator('[data-act=extend]').waitFor();await p.locator('a[href="#fitxa/kontzesioa-c1"]').first().click();await p.locator('.g-drill').waitFor();
+ await p.locator('[data-act=gAnswer][data-val="arren"]').click();await click('gRecall');
  await p.locator('#typed').fill('egin egingo dugu');await p.locator('#fill button').click();await click('next');
  await p.locator('[data-act=extend]').waitFor();await at('lib','#finder');await click('gTab',3);
  await p.locator('.g-row[href="#fitxa/kontzesioa-c1"]').waitFor();await click('gTab',1);assert.equal(await p.locator('.g-shelf').count(),8);await click('gTab',2);
@@ -90,7 +90,11 @@ try{
  }
  await at('lib','#finder');await click('gTab');await p.locator('[data-act=gLv][data-val=C1]').click();
  assert.equal(await p.locator('.g-crumb progress').getAttribute('value'),'1');
- console.log('BATU_GRAMMAR path, subject, search, save, answer and recall OK');
+ await p.reload();await p.locator('#finder').waitFor();await p.locator('[data-act=gLv][data-val=C1]').click();
+ assert.equal(await p.locator('.g-crumb progress').getAttribute('value'),'1');
+ await click('gTab',3);await p.locator('.g-row[href="#fitxa/kontzesioa-c1"]').click();await click('gOwn');await p.locator('#draft').fill('Nahiz eta diru gutxi izan, auzoko parkea berrituko dugu.');
+ await click('compare');await click('complete');await p.locator('a[href="#fitxa/kontzesioa-c1"]').first().click();await p.locator('.g-drill').waitFor();
+ console.log('BATU_GRAMMAR path, subject, search, save, comparison, quiz, recall, progress after reload and transfer OK');
  await at('exam','#catalogDetails');await p.locator('#catalogDetails summary').click();await p.locator('#officialList:not(:empty)').waitFor();
  await p.waitForFunction(()=>document.querySelector('#officialList')?.textContent!=='…',null,{timeout:10000}).catch(()=>{});
  console.log('BATU_LEXIKOA guest public tasks',await p.locator('#officialList a').count());

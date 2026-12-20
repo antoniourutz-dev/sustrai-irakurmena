@@ -1,7 +1,7 @@
 'use strict';
 // A separate reading view keeps the course, the dictionary and the learner's own notes together.
 function createHBGrammar(env){
- const {B,D,I,esc,root,show,btn,link,back,bank,cloud,db,save,star,quiz,produce,go,say,today,popup,listenBtn}=env;
+ const {B,D,I,esc,root,show,btn,link,back,bank,cloud,db,save,quiz,produce,say,today,popup,listenBtn,speak}=env;
  const $=id=>document.getElementById(id);
  const subjects=['','Idazkera eta ahoskera','Izena eta haren ingurua','Deklinabidea','Aditza','Esaldiaren antolaketa','Perpausen arteko loturak','Testua eta diskurtsoa','Eguneroko esapideak'];
  const notes=['','Hotsak, ortografia eta puntuazioa','Determinatzaileak, izenordainak eta maila','Kasuak, lekuak eta mugatasuna','Pertsonak, denbora, modua eta erregimena','Galderak, ezezkoa eta galdegaia','Menderakuntza, juntadura eta loturak','Kohesioa, ikuspegia eta antolatzaileak','Denbora, kopurua eta harremanak'];
@@ -14,7 +14,7 @@ function createHBGrammar(env){
  const rich=s=>String(s||'').split(/\n+/).filter(Boolean).map(t=>'<p>'+esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>')+'</p>').join('');
  const eu=s=>!/[¿¡]|\b(?:castellano|español|traducir|ejemplo|respuesta correcta|se utiliza|cuando el|la oración|por ejemplo)\b/i.test(s);
  const stamp=(r)=>r.unit?'§ '+r.unit+' · '+r.page+'. or.':'';
- const norm=r=>({...r,head:fold(r.title),index:fold([r.title,r.desc,r.tags,r.a,r.b,r.note,r.task,subjects[r.subject],r.unit].join(' '))});
+ const norm=r=>({...r,head:fold(r.title),index:fold([r.title,r.desc,r.tags,r.a,r.b,r.note,r.task,HBGramatika.scenes[r.id]?.flat(2).join(' '),subjects[r.subject],r.unit].join(' '))});
  const books=HBGramatika.lessons.map(([id,level,unit,page,title,desc,a,b,note,exercise,wrong,task,tags],i)=>norm({id,level,unit,page,title,desc,a,b,note,exercise,wrong,task,tags,subject:Number(unit[0]),kind:0,pos:i%12}));
  const practice=(bank?.cards||[]).flatMap(c=>{
   const ref=HBGramatika.references[c.id];if(!ref)return [];
@@ -66,6 +66,14 @@ function createHBGrammar(env){
    B.choice('go.'+r.id,r.exercise.replace(slot,'_____'),answer,r.wrong,r.note,{type:'grammar',lesson:r.id,name:r.title,help:r.desc}),
    {id:'oro.'+r.id,lesson:r.id,name:r.title,type:'grammar',prompt:'Gogoratu lehen adibideko zatia.\n'+a.replace(key,'_____'),answer:key,why:a+'\n'+b,help:'Bigarren adibidea\n'+b}
   ];
+ }
+ function variants(r){
+  const [title,pairs]=HBGramatika.scenes[r.id];
+  const lines=pairs.map(([,v])=>plain(v));
+  return pairs.map(([intent],i)=>B.choice('alda.'+r.id+'.'+i,intent,lines[i],lines.filter((_,j)=>i!==j),intent+' → '+lines[i]+'\n'+r.note,{
+    type:'grammar',lesson:r.id,name:r.title,context:title,help:r.desc,
+    specific:lines.map((s,j)=>[s,i===j?'Bai. '+intent+' → '+s:'Hautatu duzun esaldiaren zeregina\n'+pairs[j][0]+' → '+s+'\n\nEskatutakoa\n'+intent+' → '+lines[i]])
+  }))
  }
  const pin=r=>btn('gPin',I('book',17)+(keep(r)?'Gordeta':'Gorde'),keep(r)?'g-saved soft tiny':'soft tiny',r.id);
  const row=(r,n='')=>link(bookUrl(r.id),'<span class="g-index">'+(done(r)?I('ok',19):n||r.level)+'</span><span class="g-data"><small>'+esc((n?r.level+' · ':'')+subjects[r.subject]+' · '+styles[r.kind])+'</small><b>'+esc(r.title)+'</b><span>'+esc(short(r.desc,104))+'</span></span>'+(keep(r)?I('book',17):I('arrow',17)),'g-row');
@@ -157,11 +165,20 @@ function createHBGrammar(env){
   return '<section class="g-wrap"><div class="g-toolbar">'+back('lib','Gramatika')+pin(r)+'</div><div class="g-article"><article><div class="eyebrow">'+esc(r.level+'　 /　 '+subjects[r.subject]+'　 ·　 '+styles[r.kind])+'</div><h1>'+esc(r.title)+'</h1>'+body+'</article><aside id="gAside">'+related(r)+'</aside></div></section>';
  }
  const taskButtons=r=>'<div class="g-actions">'+(r.kind<2?btn('gTry',I('play',15)+'Landu','primary',r.id):'')+btn('gOwn',I('edit',16)+'Nire esaldia','soft',r.id)+'</div>';
+ function contrast(r){
+  const [title,pairs]=HBGramatika.scenes[r.id];
+  return '<section class="g-switch" aria-label="Esaldiak alderatu"><div class="eyebrow">ALDATU IKUSPEGIA</div><h3>'+esc(title)+'</h3>'+
+   '<p class="meta">Zer adierazi nahi duzu?</p><div class="g-switches">'+pairs.map(([label],i)=>'<button data-act="gSwitch" data-val="'+i+'" aria-pressed="'+(i===0)+'" aria-controls="gLine"><span>'+String(i+1)+'</span>'+esc(label)+'</button>').join('')+'</div>'+
+   '<p id="gLine" aria-live="polite">'+mark(pairs[0][1])+'</p>'+
+   '<div class="rail">'+btn('gPairSound',I('sound',16)+'Entzun','soft tiny')+btn('gCompare','Hirurak batera','plain tiny')+'</div>'+
+   '<div id="gAllLines" hidden>'+pairs.map(([t,v])=>'<p><small>'+esc(t)+'</small>'+mark(v)+'</p>').join('')+'</div>'+
+   '<div class="g-actions">'+btn('gVariants','Hautatu esaldi egokia'+I('arrow',16),'primary',r.id)+'<small>3 ariketa</small></div></section>';
+ }
  function guidePage(r){
   const q=questions(r)[0];
   return '<p class="g-intro">'+esc(r.desc)+'</p><div class="g-couplet"><div class="g-pair"><b>A</b><p>'+mark(r.a)+'</p></div><div class="g-pair"><b>B</b><p>'+mark(r.b)+'</p></div></div><div class="rail">'+listenBtn(plain(r.a+' '+r.b))+'</div>'+
-    '<h2>Zer aldatu da?</h2><p>'+esc(r.note)+'</p>'+
-    '<div class="g-drill"><div class="eyebrow">PROBATU　 /　 01</div><h3>'+esc(q.prompt)+'</h3><div class="g-actions">'+q.options.map(v=>btn('gAnswer',esc(v),'soft',v)).join('')+'</div><div id="gFeed" role="status"></div></div>'+
+    '<h2>Zer aldatu da?</h2><p>'+esc(r.note)+'</p>'+contrast(r)+
+    '<div class="g-drill"><div class="eyebrow">HUTSUNEA BETE</div><h3>'+esc(q.prompt)+'</h3><div class="g-actions">'+q.options.map(v=>btn('gAnswer',esc(v),'soft',v)).join('')+'</div><div id="gFeed" role="status"></div></div>'+
     '<h2>Zure txanda</h2><p>'+esc(r.task)+'</p>'+taskButtons(r)+'<p class="meta">«Landu» sakatuta, hautatu erantzuna eta berreraiki adibidea oroimenez.</p>';
  }
  function cardPage(r){
@@ -219,6 +236,10 @@ function createHBGrammar(env){
  }
  function record(q,ok){
   if(!q.lesson||!ok)return;
+  if(q.id.startsWith('alda.')){
+    const steps=progress.steps??={};steps[q.lesson]=(steps[q.lesson]||0)|(1<<Number(q.id.split('.').pop()));
+    if(steps[q.lesson]===7)progress.done[q.lesson]=today()||1;
+  }
   if(q.id.startsWith('oro.')||q.id.startsWith('g.'))progress.done[q.lesson]=today()||1
  }
  function run(r,recall=false){
@@ -239,6 +260,16 @@ function createHBGrammar(env){
     const r=byId(id);if(keep(r))delete progress.marks[id];else progress.marks[id]=today()||1;
     save();const old=root.querySelector('[data-act=gPin]');if(old)old.outerHTML=pin(r);say(keep(r)?'Gramatikan gorde da.':'Gordetakoen zerrendatik kendu da.');
   },
+  gSwitch:v=>{
+   const line=$('gLine');if(!line)return;
+   for(const el of root.querySelectorAll('[data-act=gSwitch]'))el.setAttribute('aria-pressed',String(el.dataset.val===v));
+   line.innerHTML=mark(HBGramatika.scenes[state.open][1][+v][1]);
+  },
+  gPairSound:()=>speak(1,$('gLine').textContent),
+  gCompare:()=>{const group=$('gAllLines');group.hidden=!group.hidden;const b=root.querySelector('[data-act=gCompare]');b.textContent=group.hidden?'Hirurak batera':'Ezkutatu';b.setAttribute('aria-expanded',String(!group.hidden))},
+  gVariants:id=>{
+   const r=byId(id);quiz(B.select(variants(r),3,db.seen),r.title,{task:'grammar',return:'fitxa/'+r.id,continue:()=>own(r.id)});
+  },
   gTry:id=>run(byId(id)),gRecall:id=>run(byId(id),true),gOwn:own,
   gAnswer:v=>{
    const r=byId(state.open),q=questions(r)[0],ok=v===q.answer;
@@ -249,7 +280,7 @@ function createHBGrammar(env){
    $('gFeed').scrollIntoView({block:'nearest'});
   },
   gUnit:lv=>{
-   const qs=B.select(track(lv).map(r=>questions(r)[0]),6,db.seen);
+   const qs=B.select(track(lv).flatMap(r=>[questions(r)[0],...variants(r)]),6,db.seen);
    quiz(qs,lv+' · Gramatika',{task:'grammar',return:'lib',continue:()=>own(qs[0].lesson)});
   },
   gRef:u=>{
@@ -259,5 +290,5 @@ function createHBGrammar(env){
   gSources:()=>popup('Iturriak eta irizpideak','<p><b>Ilari Zubiri eta Entzi Zubiri.</b> <i>Euskal Gramatika Osoa</i>. IkasBook, 3. argitalpena, 2012. Fitxetan § ikurrak atal zenbakia adierazten du. Orrialdeak liburuarenak dira.</p><p>HitzBirak sortu ditu ikasgaiak eta mailen araberako ibilbideak. Mailak ikasteko orientabideak dira. Ez dira azterketa bateko eduki ofizialen zerrenda.</p><p>Hizkera bat baino gehiago egokia denean, erreparatu testuinguruari. Eredu jakin bat gogoratzeko ariketetan, adibideko forma zehatza eskatzen da.</p><p>Sustraiko artikuluek erabilera, adibideak eta azalpen osagarriak biltzen dituzte. Zalantza arauemaileetarako, ikusi Euskaltzaindiaren indarreko arauak.</p><div class="rail">'+link('https://www.euskaltzaindia.eus/','Euskaltzaindia')+link('https://www.habe.euskadi.eus/helduen-euskalduntzearen-oinarrizko-curriculuma-heoc/webhabe00-edukiak/eu/','HABE · HEOC')+'</div>')
  };
  document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&$('finder')&&!e.target.matches('input,textarea,select')&&!document.querySelector('dialog[open]')){e.preventDefault();$('finder').focus()}});
- return {lib,page,actions,record,questions,track,books,queue};
+ return {lib,page,actions,record,questions,variants,track,books,queue,own};
 }

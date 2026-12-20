@@ -37,11 +37,17 @@ for(const lv of d.levels){
  for(const r of track){
   assert(r.subject>=1&&r.subject<=8&&r.page>0&&r.task&&r.note&&r.desc,r.id);
   assert.equal(r.a.split('*').length,3);assert.equal(r.b.split('*').length,3);
+  const scene=g.variants(r);assert.equal(scene.length,3);assert.equal(new Set(scene.map(x=>x.prompt)).size,3);
+  assert(!scene.some(x=>x.answer.includes('*')));
+  for(const item of scene){
+    check(item);assert(item.context&&item.specific.length===3&&item.lesson===r.id);
+    for(const option of item.options)assert(item.specific.some(([k,v])=>k===option&&v.includes(item.answer)),r.id);
+  }
   const items=g.questions(r);assert.equal(items.length,2);
   for(const item of items){check(item);assert(item.prompt.includes('_____'),r.id);assert.equal(item.lesson,r.id)}
  }
 }
-console.log('BATU_GRAMMAR',g.books.length,'lessons,',bank.cards.length,'cards, 144 new exercises OK');
+console.log('BATU_GRAMMAR',g.books.length,'lessons,',bank.cards.length,'cards, 360 new exercises, including 216 contextual choices OK');
 for(const [i] of Getaria.entries())for(const [l] of d.levels.entries())b.story(i,l,Getaria).forEach(check);
 for(const q of b.decline(bank.decl,'*','*'))check(q);
 for(const f of fs.readdirSync('dist/laborategia/aditzak/data').filter(f=>f.endsWith('.json'))){

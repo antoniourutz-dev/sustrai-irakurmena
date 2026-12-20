@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const script=['istorioak/ikastaroa.js','batu/content.js','batu/engine.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
-const {Getaria,Batu:b,BatuData:d}=vm.runInNewContext(script+'\n;({Getaria,Batu,BatuData})');
+const script=['istorioak/ikastaroa.js','batu/content.js','batu/gasteiz.js','batu/engine.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
+const {Getaria,Gasteiz,Batu:b,BatuData:d}=vm.runInNewContext(script+'\n;({Getaria,Gasteiz,Batu,BatuData})');
 new vm.Script(fs.readFileSync('batu/app.js','utf8'));
 const bank=JSON.parse(fs.readFileSync('dist/batu/banks.json','utf8'));
 assert.equal(Getaria.length,6);assert.equal(d.media.length,13);
@@ -14,6 +14,13 @@ function check(q){
  }
  assert(!slugs.has(q.id),q.id);slugs.add(q.id);
 }
+assert.equal(Gasteiz.length,24);
+for(const [i,row] of Gasteiz.entries()){
+  assert.equal(row.length,8);const scene=b.city(row,i);check(scene.q);
+  assert.equal(scene.q.prompt.replace('_____',scene.q.answer),scene.model);
+}
+const ni=b.decline(bank.decl,'NOREN','*').find(q=>q.prompt.startsWith('ni →'));
+assert(b.match(ni,'ene')&&b.match(ni,'nire')&&!b.match(ni,'zure'));
 for(const c of bank.cards)check(b.grammar(c));
 for(const [i] of Getaria.entries())for(const [l] of d.levels.entries())b.story(i,l,Getaria).forEach(check);
 for(const q of b.decline(bank.decl,'*','*'))check(q);

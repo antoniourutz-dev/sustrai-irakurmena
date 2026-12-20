@@ -39,7 +39,7 @@ try{
    await p.setViewportSize({width:w,height:w===1440?950:844});
    await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
    console.log('BATU_SCREEN',w,await p.locator('.hero').boundingBox());
-   for(const [h,s] of [['practice','.resource'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
+   for(const [h,s] of [['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
  }
  await p.setViewportSize({width:390,height:844});
  await at('home','.hero');
@@ -52,6 +52,15 @@ try{
  await at('review','.answers');await click('pick');await click('next');
  await at('talk','#draft');await p.locator('#draft').fill('Kafea');await click('compare');await p.locator('#reply .reply').waitFor();
  await p.locator('#draft').fill('Ura');await p.reload();await p.locator('#reply .reply').waitFor();assert.equal(await p.locator('#draft').inputValue(),'Ura');await click('compare');await click('complete');
+ await at('scene/16','.option');await click('pick');await click('next');await click('reveal');await sized();
+ const piece=async i=>p.locator('[data-act=chunk][data-val="'+i+'"]').click();
+ for (const i of [1,0,2,3,4])await piece(i);
+ await click('checkOrder');await p.locator('#diff b').waitFor();
+ for (const i of [0,1,2,3,4])await piece(i);
+ await click('checkOrder');await click('citySay');await p.locator('#draft').fill('Ez dakigu benetan.');await click('compare');
+ await p.reload();await p.locator('#reply .reply').waitFor();await p.locator('#draft').fill('Argazkia ez da nahikoa.');await click('compare');await click('complete');
+ await p.locator('a[href="#scene/17"]').waitFor();await at('city','progress');assert.equal(await p.locator('progress').getAttribute('value'),'1');
+ console.log('BATU_GASTEIZ C1 reconstruction, feedback, resume and next scene OK');
  await at('life','#sms');await click('life');await p.locator('#draft').waitFor();
  await at('custom','#theme');await click('custom');await click('pick');await click('next');
  await at('lab','#sys');await click('verb');await p.locator('#typed').fill('naiz');await p.locator('#fill button').click();
@@ -59,6 +68,8 @@ try{
  await at('exam','#catalogDetails');await p.locator('#catalogDetails summary').click();await p.locator('#officialList:not(:empty)').waitFor();
  await p.waitForFunction(()=>document.querySelector('#officialList')?.textContent!=='…',null,{timeout:10000}).catch(()=>{});
  console.log('BATU_LEXIKOA guest public tasks',await p.locator('#officialList a').count());
+ await click('org',1);await p.locator('#catalogDetails summary').click();await p.waitForFunction(()=>document.querySelector('#officialList')?.textContent!=='…',null,{timeout:10000}).catch(()=>{});
+ console.log('BATU_LEXIKOA IVAP',await p.locator('#officialList a').count());
  await click('org',2);await click('examQuiz');for(let i=0;i<10;i++)await click('pick');await p.locator('.reviewline').first().waitFor();
  await at('audio/0','#track');await at('notes','.stat');
  assert((await p.locator('details').count())>=3);

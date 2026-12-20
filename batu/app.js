@@ -18,7 +18,7 @@ await cloud.ready;
 const store=cloud.storage,canSave=cloud.canSaveStories(),key='sustrai-batu-v1';
 const readPlan=()=>HitzPlan.load(store.getItem(HitzPlan.key),today(),'C1');
 const plan=readPlan();
-let db={lang:'es',lv:plan.prefs.level,minutes:plan.prefs.minutes,chapter:{},finished:{},choice:{},stats:{},reviews:{},notes:[],stars:[],seen:[],history:[],runs:{},custom:[],...parse(store.getItem(key),{})};
+let db={lang:'es',lv:plan.prefs.level,minutes:plan.prefs.minutes,chapter:{},finished:{},city:{},choice:{},stats:{},reviews:{},notes:[],stars:[],seen:[],history:[],runs:{},custom:[],...parse(store.getItem(key),{})};
 const T=(es,eu)=>db.lang==='eu'?eu:es,L=()=>Math.max(0,D.levels.indexOf(db.lv));
 let bank=await bankReq,timeout,routeId=0,session=null,mediaStream=null,recorder=null,soundUrl=null,clock,activeText='',recorded=false,request=0,clockEnd=0,wordIndex=0,examOrg=D.exams[db.exam]?db.exam:'HABE';
 let source=[],remoteList=[],dbOk=false,privateOk=false,topic='all',filter='all',mediaLevel='all';
@@ -42,7 +42,7 @@ function nav(){
  document.documentElement.lang=db.lang;
  const tabs=[['home','home','Hoy','Gaur'],['practice','practice','Practicar','Landu'],['listen','ear','Escuchar','Entzun'],['exam','exam','Exámenes','Azterketak'],['notes','notes','Cuaderno','Koadernoa']];
  let active=location.hash.slice(1).split('/')[0]||'home';
- if(['story','path'].includes(active))active='home';if(['lab','talk','lib','room','write','quiz','course','life','remote','discover'].includes(active))active='practice';
+ if(['story','path'].includes(active))active='home';if(['audio','voice'].includes(active))active='listen';if(active==='review')active='notes';if(['lab','talk','lib','room','scene','city','write','quiz','course','life','remote','discover'].includes(active))active='practice';
  $('tabs').innerHTML=tabs.map(([id,icon,es,eu])=>'<a href="#'+id+'" '+(active===id?'aria-current="page"':'')+'>'+I(icon,18)+T(es,eu)+(id==='notes'&&due().length?'<b>'+due().length+'</b>':'')+'</a>').join('');
  $('settings').innerHTML=btn('language',db.lang==='es'?'EU':'ES','plain lang')+btn('levels',esc(db.lv)+I('down',15),'level');
 }
@@ -71,7 +71,8 @@ function home(){
  const hero='<section class="hero"><div class="copy"><div class="eyebrow"><span class="dot"></span> GETARIA　 /　'+(i+1)+' '+T('DE','/')+' 6　 ·　'+esc(db.lv)+'</div><h1>'+esc(c.title)+'</h1><p>'+esc(T(['Un sobre azul en el puerto. Media foto. ¿A quién va dirigida la carta?','Tres golpes en la puerta. Alguien quiere que escuches una grabación.','Una canción entre la niebla. ¿Quién cantaba desde abajo?','Una mujer reconoce tu foto y guarda un secreto de hace treinta años.','El reloj marca las siete. Te queda una hora para reunir dos voces.','Falta un verso. Esta vez lo vas a escribir tú.'][i],c.hook))+'</p><div class="rail">'+link('#story/'+i,I('play',16)+T(doneChapter()?'Volver al final':db.runs[db.lv+i]?'Continuar':'Entrar en la historia',doneChapter()?'Amaierara':db.runs[db.lv+i]?'Jarraitu':'Hasi istorioa'),'primary')+link('#path',T('Capítulos','Atalak')+I('arrow',16),'plain')+'</div></div></section>';
  const routeLabel=T('Tu sesión de hoy','Gaurko saioa');
  const quick=(dest,icon,t,sub)=>link('#'+dest,'<span class="disc">'+I(icon,21)+'</span><span><strong>'+esc(t)+'</strong><small>'+esc(sub)+'</small></span>'+I('arrow',17),'quick');
- const routeSteps=[quick('talk','mic',D.talk[L()][0],T('Ensaya una conversación','Elkarrizketa landu')),quick(n?'review':'daily','repeat',n?T('Volver a intentar','Saiatu berriro'):T('Reto del día','Eguneko erronka'),n?n+T(' para repasar',' berrikusteko'):duration()+T(' preguntas variadas',' galdera')),quick(db.exam?'exam':'write','edit',db.exam?D.exams[db.exam][0]:T('Un mensaje para Ane','Anerentzako mezua'),db.exam?T('Ir a mi preparación','Azterketa prestatu'):T('Escribe y compara','Idatzi eta alderatu'))];
+ const nextG=nextCity();
+ const routeSteps=[nextG===-1?quick('talk','mic',D.talk[L()][0],T('Ensaya una conversación','Elkarrizketa landu')):quick('scene/'+nextG,'mic',Gasteiz[nextG][0],T('Gasteiz · Conversación '+(nextG%4+1)+' de 4','Gasteiz · '+(nextG%4+1)+'. elkarrizketa')) ,quick(n?'review':'daily','repeat',n?T('Volver a intentar','Saiatu berriro'):T('Reto del día','Eguneko erronka'),n?n+T(' para repasar',' berrikusteko'):duration()+T(' preguntas variadas',' galdera')),quick(db.exam?'exam':'write','edit',db.exam?D.exams[db.exam][0]:T('Un mensaje para Ane','Anerentzako mezua'),db.exam?T('Ir a mi preparación','Azterketa prestatu'):T('Escribe y compara','Idatzi eta alderatu'))];
  if(n)[routeSteps[0],routeSteps[1]]=[routeSteps[1],routeSteps[0]];
  show('<div class="hello">'+wrap('<div><div class="eyebrow">'+T('TU EUSKERA','ZURE EUSKARA')+'</div><h2>'+(['Egun on','Arratsalde on','Gabon'][new Date().getHours()<14?0:new Date().getHours()<21?1:2])+ '!</h2></div>','<div class="week" aria-label="'+w.active+' '+T('días activos','egun aktibo')+'">'+w.days.map((d,j)=>'<span class="'+(d.entries.length?'hit ':'')+(d.date===dt?'now':'')+'">'+T('LMXJVSD','A A A O O L I'.replaceAll(' ',''))[j]+'<i>'+(d.entries.length?I('ok',12):'')+'</i></span>').join('')+'</div>')+'</div>'+hero+
  wrap('<h2>'+routeLabel+'</h2>',btn('levels',I('time',16)+db.minutes+' min '+I('down',15),'plain'))+
@@ -91,6 +92,7 @@ const resource=(url,icon,t,sub)=>link(url,I(icon,25)+'<div><strong>'+esc(t)+'</s
 function practice(){
  const R=resource;
  const items=[
+ ['#city','mic','Gasteiz · Kontzertua',T('Escucha, reconstruye y responde','Entzun, berreraiki eta erantzun')],
  ['#path','practice','Getariako misterioa',T('Seis capítulos con decisiones','Sei atal erabakiekin')],
  ['#life','edit','Eguneroko mezuak',T('Trae un mensaje y prepara una respuesta','Ekarri mezu bat eta prestatu erantzuna')],
  ['#talk','mic','Mintzamena',T('Conversación, réplica y grabación','Elkarrizketa, erantzuna eta grabazioa')],
@@ -142,6 +144,7 @@ function nextQ(){
  const header=wrap(back(opts.return||'practice',opts.return==='exam'?'Azterketak':title),'<span class="meta">'+(i+1)+' / '+items.length+' '+clockHtml()+'</span>')+'<progress max="'+items.length+'" value="'+i+'"></progress>';
  const scene=q.context?'<div class="excerpt" lang="eu">'+lines(q.context)+'</div>':'';
  let controls='';
+ if(opts.city!=null)controls='<div class="rail">'+listenBtn(q.context)+'</div><details><summary>'+T('Tu misión','Zure egitekoa')+'</summary><p>'+esc(Gasteiz[opts.city][7])+'</p></details>';
  if(c&&i===0)controls='<div class="rail">'+listenBtn(q.context)+btn('gloss',I('book',16)+T('Palabras','Hitzak'),'soft tiny')+'</div>';
  if(c&&i===1)controls='<p class="reply">'+esc(c.paths[db.runs[db.lv+opts.story].branch-1][2])+'</p>';
  const answers=q.options?.length?q.options.map((a,j)=>btn('pick','<span>'+String.fromCharCode(65+j)+'</span><div>'+esc(/^[A-H][.)]\s/.test(a)?a.slice(2).trim():a)+'</div>','option',j)).join(''):
@@ -191,6 +194,7 @@ function advance(){
 function summary(){
  clearInterval(clock);
  const z=session;if(z.ended)return;z.ended=true;
+ if(z.opts.city!=null){const n=z.opts.city;if(db.city[n]!==3)db.city[n]=1;save();return rebuild(n)}
  if(z.opts.story!==undefined){const i=z.opts.story;db.runs[db.lv+i]={i:0,writing:true};save();return storyOutput(i)}
  const num=z.items.length-z.self,scoreText=z.correct+' / '+num;
  if(!z.opts.diagnostic)finish(z.opts.task||'practice',z.title,num?{correct:z.correct,total:num}:undefined);
@@ -229,6 +233,62 @@ function storyOutput(i){
 function storyEnd(i){
  db.finished[db.lv+i]=true;delete db.runs[db.lv+i];save();
  const c=Getaria[i];frame('<div class="eyebrow">GETARIA · '+(i+1)+' / 6</div><h1>'+esc(c.title)+'</h1><p class="quote">'+esc(c.ending)+'</p><h3>'+T('Fuera del puerto','Portutik kanpo')+'</h3><p>'+esc(D.shift[i][0])+'</p><details><summary>'+T('Una respuesta posible','Erantzun posible bat')+'</summary><p>'+esc(D.shift[i][1])+'</p><b>'+esc(D.shift[i][2])+'</b></details><div class="rail">'+link(i<5?'#story/'+(i+1):'#course',T(i<5?'Siguiente capítulo':'Radio de barrio',i<5?'Hurrengo atala':'Auzoko irratia')+I('arrow'),'primary')+link('#notes',T('Mi cuaderno','Koadernoa'))+'</div>',back('home','HitzBira'));
+}
+let puzzle=null;
+function nextCity(){
+ return Gasteiz.findIndex((_,j)=>Math.floor(j/4)===L()&&db.city[j]!==3);
+}
+function cityMap(){
+ const first=L()*4,rows=Gasteiz.slice(first,first+4),hit=rows.filter((_,i)=>db.city[first+i]===3).length;
+ const titles=['Lehen agurra','Plazarako bidea','Kontzertua hastear','Azken autobusa','Irratiko kronika','Mahai-ingurua'];
+ const goals=['Saluda, pide entradas y presenta a un amigo.','Acordad el trayecto y la hora. Aclara por dónde entrar.','Recupera una bolsa, resuelve un imprevisto y retransmite un cambio.','Negocia una solución para que todos puedan volver a casa.','Relata el concierto sin confundir los datos con las opiniones.','Edita los testimonios. Conserva el tono, el sentido y la incertidumbre.'];
+ const eu=['Agurtu, eskatu sarrerak eta aurkeztu lagun bat.','Adostu bidea eta ordua. Argitu nondik sartu.','Aurkitu poltsa, konpondu ezusteko bat eta zabaldu oharra.','Bilatu denak etxera itzultzeko modua.','Kontatu gertatutakoa datuak eta iritziak bereiziz.','Moldatu lekukotzak tonua, esanahia eta zalantzak errespetatuz.'];
+ show(back()+'<section class="focus">'+uiTitle(titles[L()],'GASTEIZ · KONTZERTUA')+'<p>'+esc(T(goals[L()],eu[L()]))+'</p><div class="rail">'+D.levels.map(l=>btn('cityLevel',l,l===db.lv?'primary tiny':'soft tiny',l)).join('')+'</div>'+
+ '<progress value="'+hit+'" max="4"></progress>'+wrap('<h3>'+T('Escenas','Eszenak')+'</h3>','<b>'+hit+' / 4</b>')+
+ '<div class="answers">'+rows.map(([t,x],j)=>resource('#scene/'+(first+j),db.city[first+j]===3?'ok':'mic','0'+(j+1)+' · '+t,x)).join('')+'</div>'+
+ '<p class="meta">'+T('Un mismo concierto con seis perspectivas. Cambia de nivel libremente.','Kontzertu bakarra, sei ikuspegi. Aldatu maila nahi duzunean.')+'</p>'+link('#talk',T('Otra conversación','Beste elkarrizketa bat')+I('arrow',16))+'</section>');
+}
+function startCity(n){
+ const lv=D.levels[Math.floor(n/4)];
+ if(lv!==db.lv){db.lv=lv;syncPrefs();nav()}
+ if(db.city[n]===1)return rebuild(n);
+ if(db.city[n]===2)return citySay(n);
+ const row=B.city(Gasteiz[n],n);
+ quiz([row.q],row.name,{city:n,return:'city'});
+}
+function rebuild(n){
+ const data=B.city(Gasteiz[n],n),list=data.pieces.map((_,j)=>j),mix=B.shuffle(list);
+ if(mix.every((v,i)=>v===i))mix.push(mix.shift());
+ puzzle={n,data,mix,order:[],cue:false,verified:false};
+ frame(uiTitle(data.name,'GASTEIZ · '+db.lv+' · 2 / 3')+'<p>'+T('Reconstruye la frase que acabas de ver. Puede haber otros órdenes válidos. Aquí practicamos la memoria.','Berreraiki ikusi berri duzun esaldia. Beste ordena batzuk ere zuzenak izan daitezke. Oroimena landuko dugu.')+'</p><div class="rail">'+listenBtn(data.model)+btn('reveal',T('Ver de nuevo','Ikusi berriro'),'plain tiny')+'</div><div id="puzzle"></div>',back('city','Gasteiz'));
+ drawPuzzle();
+}
+function drawPuzzle(){
+ const {data,mix,order,cue,verified}=puzzle;
+ const f=order.map(i=>data.pieces[i]).join(' '),all=order.length===mix.length;
+ $('puzzle').innerHTML=(cue?'<p class="quote">'+esc(data.model)+'</p>':'')+'<div class="mine" aria-live="polite">'+esc(f||'…')+'</div>'+
+ '<div class="rail">'+mix.filter(i=>!order.includes(i)).map(i=>btn('chunk',esc(data.pieces[i]),'soft',i)).join('')+'</div>'+
+ (verified?'<div class="response"><b>'+T('¡Lo tienes!','Lortu duzu!')+'</b><p>'+esc(data.q.why)+'</p></div>'+btn('citySay',T('Responder a mi manera','Nire erara erantzun')+I('mic',16),'primary'):
+ '<div class="rail">'+(order.length?btn('undo',T('Deshacer','Desegin'),'plain tiny'):'')+(all?btn('checkOrder',T('Comprobar','Egiaztatu')+I('ok',16),'primary'):'')+'</div><div id="diff" role="status"></div>');
+}
+function chunk(j){
+ if(!puzzle||puzzle.verified||!puzzle.mix.includes(j)||puzzle.order.includes(j))return;
+ puzzle.order.push(j);drawPuzzle()
+}
+function checkOrder(){
+ const {n,order,data}=puzzle;
+ if(order.length!==data.pieces.length)return;
+ const i=order.findIndex((v,j)=>data.pieces[j]!==data.pieces[v]);
+ if(i>=0){order.length=i;drawPuzzle();$('diff').innerHTML='<p class="response miss">'+T('En el modelo, la siguiente pieza era ','Ereduko hurrengo zatia ')+ '<b>'+esc(data.pieces[i])+'</b>. '+T('Continúa desde aquí.','Jarraitu hemendik.')+'</p>';return;}
+ puzzle.verified=true;if(db.city[n]!==3)db.city[n]=2;save();drawPuzzle();
+}
+function citySay(n){
+ const q=B.city(Gasteiz[n],n);
+ produce({city:n,id:'gasteiz-'+n,tag:'GASTEIZ · '+db.lv+' · 3 / 3',title:q.name,lead:T(q.es,'Erantzun zure erara. Gero, jarraitu elkarrizketa.'),text:q.context,reply:q.reply,model:q.model,second:q.second,checks:q.q.why,back:'city',oral:true})
+}
+function cityDone(n,pts){
+ db.city[n]=3;save();const next=nextCity(),nextLv=D.levels[L()+1];
+ frame(uiTitle(next<0?'Lortu duzu!':'Aurrera!',db.lv+' · GASTEIZ')+'<p>'+T('Has completado la conversación y marcado '+pts+' de 3 criterios.','Elkarrizketa osatu eta 3 irizpidetatik '+pts+' markatu dituzu.')+'</p><p class="quote">'+esc(Gasteiz[n][6])+'</p><div class="rail">'+(next>=0?link('#scene/'+next,esc(Gasteiz[next][0])+I('arrow',16),'primary'):nextLv?link('#scene/'+(4*L()+4),nextLv+' · Gasteiz'+I('arrow'),'primary'):link('#voice','Getaria · Ahotsak','primary'))+link('#notes','Koadernoa')+'</div>',back('city','Gasteiz'));
 }
 function diagnostic(){
  quiz(D.cues.map(([a,b,q,r,x,y,w],i)=>B.choice('test'+i,q,r,[x,y],w,{context:a+' '+b,name:D.levels[i]})),T('Orientación · Lectura','Orientazioa · Irakurmena'),{test:true,diagnostic:true});
@@ -328,6 +388,7 @@ function complete(){
  finish(o.task||(o.oral?'talk':'note'),o.title);
  clearInterval(clock);cleanMedia();
  if(o.branch!==undefined)return storyEnd(o.branch);
+ if(o.city!=null)return cityDone(o.city,pts);
  frame(uiTitle('Eginda!',o.title)+'<p>'+T('Criterios que has marcado','Markatu dituzun irizpideak')+' · '+pts+'/3</p><p>'+esc(o.extra||o.checks)+'</p><div class="rail">'+link('#notes',T('Mi cuaderno','Nire koadernoa'),'primary')+btn('redo',T('Otra versión','Beste bertsio bat'))+link('#home',T('Inicio','Hasiera'),'plain')+'</div>',back(o.back||'practice',T('Volver','Itzuli')));
 }
 function life(){
@@ -527,12 +588,14 @@ function exportNotes(){
 function route(){
  routeId++;clearInterval(clock);clockEnd=0;cleanMedia();session=null;work=null;modal.close();nav();
  const [route,arg]=location.hash.slice(1).split('/');
- const routes={home,practice,listen:listening,path:paths,notes,review,lib,course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
+ const routes={home,practice,city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:listening,path:paths,notes,review,lib,course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
   story:()=>startStory(/^[0-5]$/.test(arg)?+arg:chapterIndex()),
   remote:()=>/^[\w-]{1,60}$/.test(arg)?remote(arg):course(),audio:()=>audioPage(/^(?:[0-9]|1[0-2])$/.test(arg)?+arg:0)};
  return (Object.hasOwn(routes,route)?routes[route]:home)();
 }
 const actions={
+ chunk:v=>chunk(+v),undo:()=>{puzzle.order.pop();drawPuzzle()},reveal:()=>{puzzle.cue=true;drawPuzzle()},checkOrder,citySay:()=>citySay(puzzle.n),
+ cityLevel:v=>{if(D.levels.includes(v)){db.lv=v;syncPrefs();nav();cityMap()}},
  close:()=>modal.close(),levels,diagnostic:()=>{modal.close();quizReset();diagnostic()},
  language:()=>{db.lang=db.lang==='es'?'eu':'es';save();nav();if(!session&&!work)route();else say(T('Idioma cambiado para la siguiente actividad.','Hizkuntza aldatu da hurrengo ariketarako.'))},
  level:v=>{if(!D.levels.includes(v))return;db.lv=v;syncPrefs();modal.close();go('home')},

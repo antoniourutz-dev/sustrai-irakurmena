@@ -17,6 +17,13 @@ const Batu = (() => {
      choice('f.'+index+'.'+lv,g.line,g.answers[0],g.answers.slice(1),g.tip,{help:g.cue,translation:g.translation,type:'grammar',next:g.next,name:g.topic})
    ];
  }
+ function city(row,n){
+   const [name,context,phrase,wrong,why,reply,second,es]=row;
+   const answer=phrase.match(/\[([^\]]+)\]/)[1],pieces=phrase.replace(/[\[\]]/g,'').split('|');
+   const prompt=phrase.replaceAll('|',' ').replace('['+answer+']','_____');
+   const q=choice('ga.'+n,prompt,answer,wrong.split('|'),why,{name,context,type:'grammar'});
+   return {name,context,q,pieces,model:pieces.join(' '),reply,second,es}
+ }
  const parseOptions=raw=>{
    const lines=cleanMD(raw).split('\n').map(l=>l.trim().replace(/^[-•]\s*/,'')).filter(Boolean);
    const options=[],lead=[];
@@ -86,5 +93,5 @@ const Batu = (() => {
    return {...q,options:q.options?.length&&q.options.every(t=>!/^[A-H][.)]/.test(t))?shuffle(q.options):q.options};
  }
  function select(bank,limit,seen){return [...shuffle(bank.filter(q=>!seen.includes(q.id))),...shuffle(bank.filter(q=>seen.includes(q.id)))].slice(0,limit)}
- return {norm,clean,cleanMD,words,choice,grammar,verbs,systems,modes,story,format,decline,match,select,shuffle,record,again};
+ return {norm,clean,cleanMD,words,choice,grammar,city,verbs,systems,modes,story,format,decline,match,select,shuffle,record,again};
 })();

@@ -158,10 +158,13 @@ try{
  await click('sStart');await p.locator('.option').filter({hasText:'dagoen'}).click();await click('next');
  await p.locator('#typed').fill('Nahiz eta');await p.locator('#fill button').click();await click('next');
  await p.locator('[data-act=extend]').waitFor();await p.reload();await p.locator('.sk-kicker').filter({hasText:'Biak eginda'}).waitFor();
- await at('koadernoak/18','.sk-line');await click('sOne');await p.locator('.option').first().waitFor();
+ await at('koadernoak/18','.sk-line');await click('sOne');await p.locator('.option').filter({hasText:'ere ez'}).click();await click('next');
+ await p.locator('#typed').fill('ere ez');await p.locator('#fill button').click();await click('next');
+ await p.locator('[data-act=extend]').waitFor();await p.reload();await p.locator('.sk-line .sk-row').first().filter({hasText:'2/2'}).waitFor();
+ await click('sTransform');await p.locator('#typed').waitFor();await sized();
  await at('koadernoak/20','.sk-line');await click('sMission');await p.locator('#draft').waitFor();await sized();
  await at('koadernoak/17','.sk-line');await click('sSpeak');await p.locator('#record').waitFor();await sized();
- console.log('BATU_SAKON filter, ordering, recall, progress, workshop, writing and speaking OK');
+ console.log('BATU_SAKON filter, ordering, recall, progress, workshop, transformations, writing and speaking OK');
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
  assert(p.url().includes('/laborategia/'));assert.equal(await p.locator('.hb-brand-link').first().getAttribute('href'),'/batu/');
  assert(!(await p.locator('#app').innerText()).includes('Ayuda en castellano'));

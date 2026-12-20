@@ -45,11 +45,12 @@ const g=createHBGrammar({B:b,D:d,bank,btn:()=>'',db:{lv:'C1'}});
  for(const v of s.volumes){
   assert(v.lead&&v.model&&v.criteria.length===3&&v.items.length);
   for(const w of v.items){
-    const t=s.task(w);check(t);
-    assert(Number(w.page)>0&&w.why&&s.rows.some(x=>x.id===t.lesson&&x.unit===w.unit),w.id)
+    const t=s.task(w),rewrite=s.transform(w);check(t);check(rewrite);
+    assert(rewrite.context&&rewrite.prompt.includes('_____')&&rewrite.why.includes(rewrite.answer)&&rewrite.lesson===t.lesson&&rewrite.extension&&t.extension,w.id);
+    assert(Number(w.page)>0&&w.why&&[...s.rows,...g.lab.rows].some(x=>x.id===t.lesson&&x.unit===w.unit),w.id)
   }
  }
- console.log('BATU_AZPI 613 sections, 1226 drills, 130 contextual exercises and 8 workshops OK');
+ console.log('BATU_AZPI 613 sections, 1226 drills, 260 contextual exercises and 8 workshops OK');
 }
 assert.equal(g.books.length,72);
 assert.equal(Object.keys(HBGramatika.references).length,bank.cards.length);

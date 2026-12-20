@@ -208,7 +208,7 @@ function answer(val){
  const feedback=q.specific?.find(([k])=>k===val)?.[1]||q.why;
  root.querySelectorAll('.option').forEach((el,j)=>{el.disabled=true;const v=q.options[j];if(v===q.answer)el.classList.add('right');else if(v===val)el.classList.add('wrong')});
  root.querySelectorAll('#fill button,#typed,.skipq').forEach(e=>e.disabled=true);
- const label=q.self?'Alderatu ereduarekin':ok?'Bikain!':q.literal?'Ez dator bat ereduarekin':'Begiratu pista honi';
+ const label=q.self?'Alderatu ereduarekin':ok?'Bikain!':(q.literal||q.modelOnly)?'Ez dator bat ereduarekin':'Begiratu pista honi';
  const final=session.i+1===session.items.length;
  $('response').innerHTML='<div class="response '+(ok||q.self?'':'miss')+'"><strong>'+label+'</strong>'+(!ok&&!q.self?'<h3>'+esc(q.answer)+'</h3>':'')+'<p>'+lines(feedback)+'</p></div><div class="rail">'+btn('next',(final?'Jarraitu':'Hurrengoa')+I('arrow',17),'primary')+(q.lesson?link('#fitxa/'+q.lesson,'Ikusi azalpena','soft'):!q.remote?btn('pin',I('book',17)+'Gorde'):'')+'</div>';
  $('response').scrollIntoView({block:'nearest'});root.querySelector('[data-act=next]').focus({preventScroll:true});

@@ -39,3 +39,4 @@ dialog{border:none;padding:26px;color:var(--ink);border-radius:22px;max-width:mi
 @media(max-width:940px){.hero .eyebrow{letter-spacing:.8px}.site-header{position:relative;display:flex}.site-header .sustrai-account{margin-left:0}}
 
 .integrated{background:linear-gradient(112deg,#eef8f3 5%,#fdfbf4 85%);border-color:#b4d7cd}.integrated progress{max-width:480px}#puzzle button{white-space:normal;overflow-wrap:anywhere;max-width:100%}.rail[hidden]{display:none}
+html{scroll-padding-top:86px;scroll-padding-bottom:28px}#content :is(button,input,summary,textarea,select,a){scroll-margin-block:14px} @media(max-width:850px){html{scroll-padding-bottom:105px}}

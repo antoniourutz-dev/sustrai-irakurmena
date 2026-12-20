@@ -437,10 +437,11 @@ function lib(){
  if(!bank)return unavailable();
  show(back()+uiTitle('Gramatika','HITZBIRA · SUSTRAI')+'<input type="search" id="finder" placeholder="Bilatu · nahiz eta, erlatiboa, ordea…" aria-label="Bilatu"><div id="rules"></div>');
  const update=()=>{
+   const opened=new Set([...$('rules').querySelectorAll('details[open]')].map(e=>e.dataset.id));
    const q=B.norm($('finder').value);
    const fields=bank.cards.concat(source);
    const results=fields.filter(c=>B.norm([c.title,c.explain,...c.examples||[],c.family,c.contrast].join(' ')).includes(q));
-   $('rules').innerHTML='<p class="meta">'+results.length+' · '+T('Fichas de práctica','Praktika-fitxak')+'</p>'+results.map(c=>'<details class="sheet"><summary>'+esc(c.title)+'<small>'+esc(c.originLive?'Supabase · C1':c.level)+'</small></summary><p>'+esc(c.explain)+'</p>'+(c.examples||[]).map(t=>'<p class="sample">'+lines(t)+'</p>').join('')+'<p>'+esc(c.contrast)+'</p><div class="rail">'+(!c.originLive?btn('ruletry',T('Practicar','Landu'),'primary',c.id):'')+btn('saverule',I('book',15)+T('Guardar','Gorde'),'soft',c.id)+'</div></details>').join('')+(results.length?'':'<p>'+T('Prueba con un término más corto.','Saiatu hitz laburrago batekin.')+'</p>');
+   $('rules').innerHTML='<p class="meta">'+results.length+' · '+T('Fichas de práctica','Praktika-fitxak')+'</p>'+results.map(c=>'<details class="sheet" data-id="'+esc(c.id)+'" '+(opened.has(String(c.id))?'open':'')+'><summary>'+esc(c.title)+'<small>'+esc(c.originLive?'Supabase · C1':c.level)+'</small></summary><p>'+esc(c.explain)+'</p>'+(c.examples||[]).map(t=>'<p class="sample">'+lines(t)+'</p>').join('')+'<p>'+esc(c.contrast)+'</p><div class="rail">'+(!c.originLive?btn('ruletry',T('Practicar','Landu'),'primary',c.id):'')+btn('saverule',I('book',15)+T('Guardar','Gorde'),'soft',c.id)+'</div></details>').join('')+(results.length?'':'<p>'+T('Prueba con un término más corto.','Saiatu hitz laburrago batekin.')+'</p>');
  };$('finder').oninput=update;update();
  if(!source.length)cloud.client()?.from('grammar_lessons').select('id,title,summary,explanation,examples,key_point').eq('status','published').then(({data})=>{
     if(data){source=data.map(t=>({id:'sql'+t.id,originLive:true,title:t.title,explain:t.summary||t.explanation,contrast:t.key_point,examples:Array.isArray(t.examples)?t.examples.map(e=>typeof e==='string'?e:e.eu||e.text||e.sentence||'').filter(Boolean):[]}));if($('rules'))update()}

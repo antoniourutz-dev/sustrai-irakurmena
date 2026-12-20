@@ -65,7 +65,7 @@ try{
  await at('life','#sms');await click('life');await p.locator('#draft').waitFor();
  await at('custom','#theme');await click('custom');await click('pick');await click('next');
  await at('lab','#sys');await click('verb');await p.locator('#typed').fill('naiz');await p.locator('#fill button').click();
- await at('lib','#finder');await p.locator('#finder').fill('nahiz eta');await p.locator('.sheet summary').first().click();await click('ruletry');await click('pick');await click('next');
+ await at('lib','#finder');await p.locator('#finder').fill('nahiz eta');await p.locator('.sheet summary').first().click();await p.locator('.sheet[open] [data-act=ruletry]').first().scrollIntoViewIfNeeded();await click('ruletry');await click('pick');await click('next');
  await at('exam','#catalogDetails');await p.locator('#catalogDetails summary').click();await p.locator('#officialList:not(:empty)').waitFor();
  await p.waitForFunction(()=>document.querySelector('#officialList')?.textContent!=='…',null,{timeout:10000}).catch(()=>{});
  console.log('BATU_LEXIKOA guest public tasks',await p.locator('#officialList a').count());
@@ -79,7 +79,7 @@ try{
  await p.locator('#draft').fill('Ordutegi mugatua proposatuko nuke.');await click('compare');await p.locator('#reply .reply').waitFor();
  await p.locator('#draft').fill('Sarbidea bermatu behar da.');await click('compare');await click('complete');
  await p.locator('a[href="#review"]').first().waitFor();console.log('BATU_EGA read, draft, resume, oral exchange and self-review OK');
- await at('exam/EGA','.integrated');await click('examQuiz');for(let i=0;i<10;i++)await click('pick');await p.locator('.reviewline').first().waitFor();
+ await p.reload();await p.locator('.integrated').waitFor();assert.equal(await p.locator('.integrated progress').getAttribute('value'),'3');await click('examQuiz');for(let i=0;i<10;i++)await click('pick');await p.locator('.reviewline').first().waitFor();
  await at('audio/0','#track');await at('notes','.stat');
  assert((await p.locator('details').count())>=3);
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});

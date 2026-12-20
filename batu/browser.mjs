@@ -110,12 +110,42 @@ try{
  await p.locator('a[href="#review"]').first().waitFor();console.log('BATU_EGA read, draft, resume, oral exchange and self-review OK');
  await p.reload();await p.locator('.integrated').waitFor();assert.equal(await p.locator('.integrated progress').getAttribute('value'),'3');await click('examQuiz');for(let i=0;i<10;i++)await click('pick');await p.locator('.reviewline').first().waitFor();
  await at('audio/0','#track');await at('notes','.stat');
+ await p.locator('a[href="#lib/gordeta"]').click();await p.locator('.g-row[href="#fitxa/kontzesioa-c1"]').waitFor();await at('notes','.stat');
  assert((await p.locator('details').count())>=3);
  await at('write','#draft');for(let i=0;i<15;i++){await p.locator('#draft').fill('Gorde nire testua '+i);await click('copyDraft')}
  await p.reload();await at('notes','.stat');assert((await p.locator('details').filter({hasText:'Gorde nire testua'}).count())===15);console.log('BATU_NOTEBOOK older drafts retained');
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
  assert(p.url().includes('/laborategia/'));assert.equal(await p.locator('.hb-brand-link').first().getAttribute('href'),'/batu/');
  assert(!(await p.locator('#app').innerText()).includes('Ayuda en castellano'));
+ // Exercise private UI flows with a memory-only dataset in a clean local browser.
+ // No credentials, real catalogue contents or external calls are used by this fixture.
+ function syntheticContent(){
+   const rows=[
+     {code:'SAMPLE-01',level:'A2',title:'Parkean',area:'mission',qty:1,body:[['Parkean','Bihar elkartuko gara. Noiz?','Bihar seietan.','Adostu lekua ere.'].join('\n'),[1]]},
+     {code:'ENT-01',level:'A2',title:'Parkeko soinua',area:'radio',qty:0,body:{challenge:'Entzun',drive:'test-audio'}}
+   ];
+   const client={from(table){
+     if(table==='hb_batu_practice_eu_v1')return {select:()=>({order:()=>({limit:async()=>({data:rows})}),eq:(_,v)=>({maybeSingle:async()=>({data:rows.find(x=>x.code===v)})})})};
+     if(table==='hb_batu_ego_indizea_v1')return {select:()=>({ilike:()=>({order:()=>({limit:async()=>({data:[{term:'proba',unit:'2.4',orria:100}]})})})})};
+     return {select:()=>({limit:async()=>({data:[]}),order:()=>({limit:async()=>({data:[]})})})};
+   }};
+   window.SustraiCloud={ready:Promise.resolve(),canSaveStories:()=>true,storage:sessionStorage,flush(){},user:()=>({}),client:()=>client};
+ }
+ const isolated=await browser.newContext({serviceWorkers:'block'}),sample=await isolated.newPage();
+ sample.setDefaultTimeout(5000);sample.on('pageerror',err=>errors.push(err.message));
+ await sample.route('**/*',route=>{
+   const url=new URL(route.request().url());
+   if(url.origin!==origin)return route.abort();
+   if(url.pathname==='/auth.js')return route.fulfill({contentType:'application/javascript',body:'('+syntheticContent.toString()+')()'});
+   return route.continue()
+ });
+ await sample.goto(origin+'/batu/#course');
+ await sample.locator('a[href="#remote/SAMPLE-01"]').click();
+ assert.equal(await sample.locator('#stimulus').innerText(),'Adostu lekua ere.');
+ await sample.locator('[data-act=missionTrack]').click();await sample.locator('#missionPlayer iframe').waitFor();
+ await sample.goto(origin+'/batu/#lib');await sample.locator('#finder').fill('proba');await sample.locator('#gPrivate button').first().click();await sample.locator('dialog[open]').waitFor();
+ console.log('BATU_FIXTURE synthetic private mission, track and term lookup OK');
+ await isolated.close();
  const audio=await audioChecks;console.log('BATU_MEDIA',audio.filter(x=>x===true).length,audio.filter(x=>x!==true));
  console.log('BATU_BIRA',await p.locator('#app').innerText().then(s=>s.slice(0,70)));
  console.log('BATU_BROWSER',errors.length,errors.slice(0,8));assert.equal(errors.length,0);

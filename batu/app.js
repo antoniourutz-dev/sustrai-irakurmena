@@ -157,7 +157,7 @@ function quiz(items,title,opts={}){
  nextQ();
 }
 const clockHtml=()=>'<b class="clock" id="clock"></b>';
-const showAudio=id=>'<iframe title="Entzungaia" allow="autoplay" referrerpolicy="no-referrer" src="https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview" width="100%" height="110"></iframe><details><summary>'+'Entzuten ez bada'+'</summary><p>'+'Egiaztatu Driveko sarbidea edo aukeratu tokiko audioa.'+'</p><input type="file" id="local" accept="audio/*"><audio id="myAudio" controls></audio></details>';
+const showAudio=id=>'<iframe title="Entzungaia" lang="eu" allow="autoplay" referrerpolicy="no-referrer" src="https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview?hl=eu" width="100%" height="110"></iframe><details><summary>'+'Entzuten ez bada'+'</summary><p>'+'Egiaztatu Driveko sarbidea edo aukeratu tokiko audioa.'+'</p><input type="file" id="local" accept="audio/*"><audio id="myAudio" controls></audio></details>';
 function bindLocal(){
  if($('local'))$('local').onchange=()=>{const f=$('local').files[0];if(f){clearBlob();soundUrl=URL.createObjectURL(f);$('myAudio').src=soundUrl}};
 }
@@ -380,6 +380,7 @@ function produce(o){
  const caps=o.min?' / '+o.min:'';
  const criteria=o.criteria?o.criteria:L()<2?['Nire mezua ulertzen da','Galderari erantzun diot','Besteari hitza eman diot']:['Egokitasuna · '+'Solaskideari egokitu natzaio','Koherentzia · '+'Ideiak lotu ditut','Zuzentasuna · '+'Aditzak eta kasuak berrikusi ditut'];
  frame(wrap('<div class="eyebrow">'+esc(o.tag||db.lv+' · '+(o.oral?'MINTZAMENA':'IDAZMENA'))+'</div>',clockHtml())+'<h1>'+esc(o.title)+'</h1><p>'+lines(o.lead)+'</p><div class="excerpt" id="stimulus">'+lines(o.text)+'</div><div class="rail">'+(o.local?'':listenBtn(o.text))+'</div>'+
+ (o.tracks?.length?'<section class="g-private-audio"><div class="rail">'+o.tracks.map(n=>btn('missionTrack',I('ear',16)+n+'. pista','soft tiny',n)).join('')+'</div><div id="missionPlayer" aria-live="polite"></div></section>':'')+
  '<div id="reply"></div><label for="draft">'+'Zure erantzuna'+'</label><textarea id="draft" rows="'+(o.oral?3:8)+'" maxlength="4000" placeholder="'+'Idatzi hemen…'+'">'+esc(saved)+'</textarea>'+
  wrap('<small id="word"></small>',o.local?'':btn('copyDraft',I('book',15)+'Gorde kopia','plain tiny'))+'<div id="markers" class="meta"></div>'+
  '<div class="rail"><button class="soft" data-act="record" id="record">'+I('mic',17)+'Grabatu'+'</button>'+btn('before','Ozen esan dut','plain tiny')+'</div><div id="playback"></div><small>'+'Audioa pantaila honetan geratzen da. Deskargatu txanda aldatu aurretik.'+'</small>'+
@@ -477,15 +478,28 @@ function gloss(){
  popup('Hitzak',words.map(([t,es,e],i)=>'<section><h3>'+esc(t)+'</h3><span>'+esc(lexGetaria[session.opts.story*3+i])+'</span><p>'+esc(e)+'</p>'+btn('word',I('book',15)+'Gorde','soft tiny',i)+'</section>').join(''))
 }
 async function retrieve(code){
- const {data,error}=await cloud.client().from('hb_batu_practice_v1').select('code,title,area,level,qty,body').eq('code',code).maybeSingle();
+ const {data,error}=await cloud.client().from('hb_batu_practice_eu_v1').select('code,title,area,level,qty,body').eq('code',code).maybeSingle();
  if(error||!data)throw Error('unavailable');return data
+}
+async function missionTrack(v){
+ const old=work,player=$('missionPlayer'),n=Number(v);
+ if(!old?.tracks?.includes(n)||!player)return;
+ const code='ENT-'+String(n).padStart(2,'0');
+ player.dataset.code=code;player.textContent='Audioa kargatzen…';
+ try{
+   const audio=await retrieve(code);
+   if(work!==old||player.dataset.code!==code||!player.isConnected)return;
+   if(audio.area!=='radio'||!audio.body?.drive)throw Error('missing');
+   player.innerHTML='<h3>'+esc(audio.title)+'</h3>'+showAudio(audio.body.drive);
+   bindLocal();
+ }catch{if(player.dataset.code===code)player.textContent='Ezin izan da audioa ireki. Egiaztatu konexioa eta saiatu berriro.'}
 }
 async function course(){
  const id=routeId;
  show(back()+uiTitle('Auzoko irratia','Praktika-bankua')+'<div id="catalog"><p>…</p></div>');
  let error=false;
  if(cloud.user()&&!remoteList.length){
-  try{const r=await cloud.client().from('hb_batu_practice_v1').select('code,title,area,level,qty').order('code').limit(900);if(r.error)throw r.error;remoteList=r.data;privateOk=!!r.data.length}catch{error=true}
+  try{const r=await cloud.client().from('hb_batu_practice_eu_v1').select('code,title,area,level,qty').order('code').limit(900);if(r.error)throw r.error;remoteList=r.data;privateOk=!!r.data.length}catch{error=true}
  }
  if(id!==routeId)return;
  if(!privateOk){
@@ -509,8 +523,9 @@ async function remote(code){
    const {title,area,body:b}=row;
    const o={id:code,title,back:'course'};
    if(area==='mission'){
-     const parts=b[0].split('\n').map(l=>l.replaceAll('*','').trim());
-     return produce({...o,lead:parts[1],text:parts[3],model:parts[2],checks:parts[3],oral:!(/idatzi|gutun|escribe/i.test(parts[1]))})
+     const parts=b[0].split('\n').map(l=>B.cleanMD(l).replaceAll('*','').trim());
+     const tracks=Array.isArray(b[1])?b[1].filter(n=>Number.isSafeInteger(n)&&n>0&&n<=99):[];
+     return produce({...o,lead:parts[1],text:parts[3],model:parts[2],checks:'Alderatu egindakoa ereduarekin. Zer aldatuko zenuke bigarren saioan?',oral:!(/idatzi|gutun|idatzizko/i.test(parts[1])),tracks,tag:row.level+' · MISIOA'})
    }
    if(area==='pair')return produce({...o,lead:b[0],text:b[1],model:b[2],reply:b[3],second:b[4],checks:b[5],extra:b[6],oral:true});
    const more=area==='scene'?()=>produce({...o,lead:b[10],text:b[2],model:b[11],checks:b[12],extra:b[13],oral:true}):area==='radio'?()=>produce({...o,lead:'Mintzamena',text:B.cleanMD(b.challenge),model:'Entzun dudanaren arabera… / Nik, aldiz, …',checks:'Bereizi hizlariak esan duena eta zure iritzia.',oral:true}):()=>produce({...o,lead:'Laburtu ideia bat eta eman zure iritzia.',text:title,model:'Gaiari dagokionez, … / Hala ere, …',checks:'Eman adibide bat eta desberdindu datua eta iritzia.'});
@@ -641,12 +656,13 @@ async function review(){
 function notes(){
  const w=activityWeek(readPlan()),n=due().length;
  const stat=Object.entries(db.stats).map(([skill,v])=>'<div class="stat"><strong>'+v.right+'/'+v.total+'</strong><small>'+esc(({grammar:'Gramatika',reading:'Irakurmena',listening:'Entzumena'})[skill]||skill)+'</small></div>').join('');
+ const gCount=Object.keys(db.gram?.marks||{}).length;
  const words=db.stars.map((w,i)=>'<details><summary>'+esc(w.term)+'</summary><p>'+lines(w.explanation)+'</p><div class="rail">'+btn('apply','Nire esaldian erabili','soft',i)+btn('unpin','Kendu','plain',i)+'</div></details>').join('');
  const textos=allTexts().map((r,i)=>'<details><summary>'+esc(r.title)+' · '+new Date(r.day*86400000).toISOString().slice(0,10)+'</summary><p>'+lines(r.text)+'</p>'+btn('revise','Berridatzi','soft',i)+'</details>').join('');
  const history=db.history.slice(-12).reverse().map(v=>wrap('<span>'+esc(v.title)+'</span>','<small>'+esc(v.score?v.score.correct+'/'+v.score.total:new Date(v.d*86400000).toISOString().slice(0,10))+'</small>')).join('');
  show(uiTitle('Nire koadernoa','KOADERNOA')+'<section class="paper">'+wrap('<h2>'+'Berrikusteko'+' · '+n+'</h2>',link('#review',I('repeat',16)+'Berrikusi','primary'))+
  '<p class="meta">'+'Saiakeretako asmatzeak. Ekoizpen libreak bereiz berrikusten dira.'+'</p><div class="rail">'+stat+'<div class="stat"><strong>'+w.active+'/7</strong><small>'+'Egunak astean'+'</small></div></div></section>'+
- '<div class="twice"><div><h2>'+'Hitzak eta arauak'+'</h2>'+(words||link('#lib','Bilatu eta gorde fitxa bat'+I('arrow',16)))+'</div><div><h2>'+'Nire bertsioak'+'</h2>'+(textos||link('#write','Idatzi lehen mezua'+I('edit',16)))+'</div></div><h2>'+'Azken jarduera'+'</h2><section class="paper">'+(history||'—')+'</section><div class="rail">'+btn('export','Deskargatu testuak')+link('/mi-espacio/','Sustraiko aurrerapena')+link('/#hitzak','Getaria · Nire hitzak')+'</div>');
+ '<div class="twice"><div><h2>'+'Hitzak eta arauak'+'</h2>'+(gCount?resource('#lib/gordeta','book','Gramatikan gordeta',gCount+' sarrera'):'')+(words||(gCount?'':link('#lib','Bilatu eta gorde fitxa bat'+I('arrow',16))))+'</div><div><h2>'+'Nire bertsioak'+'</h2>'+(textos||link('#write','Idatzi lehen mezua'+I('edit',16)))+'</div></div><h2>'+'Azken jarduera'+'</h2><section class="paper">'+(history||'—')+'</section><div class="rail">'+btn('export','Deskargatu testuak')+link('/mi-espacio/','Sustraiko aurrerapena')+link('/#hitzak','Getaria · Nire hitzak')+'</div>');
 }
 function draft(){
  const i=chapterIndex(),c=Getaria[i],a=D.angles[L()];
@@ -668,7 +684,7 @@ function route(){
  return (Object.hasOwn(routes,route)?routes[route]:home)();
 }
 const actions={
- ...grammar.actions,
+ ...grammar.actions,missionTrack,
  chunk:v=>chunk(+v),undo:()=>{puzzle.order.pop();drawPuzzle()},reveal:()=>{puzzle.cue=true;drawPuzzle()},checkOrder,citySay:()=>citySay(puzzle.n),
  cityLevel:v=>{if(D.levels.includes(v)){db.lv=v;syncPrefs();nav();cityMap()}},
  close:()=>modal.close(),levels,diagnostic:()=>{modal.close();quizReset();diagnostic()},

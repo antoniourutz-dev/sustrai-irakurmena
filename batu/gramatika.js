@@ -83,6 +83,7 @@ function createHBGrammar(env){
  function lib(arg){
   const cur=++screen;
   if(levels.includes(arg)){state.lastUser=db.lv;state.lv=arg;state.tab='path';state.q=''}
+  if(arg==='gordeta'){state.tab='marks';state.sub=0;state.q='';state.letter='';state.searchLv='';state.limit=18}
   if(db.lv!==state.lastUser&&!arg){state.lv=db.lv;state.lastUser=db.lv}
   show('<section class="g-wrap"><div class="g-top"><div><div class="eyebrow">HITZBIRA　 /　 A1 – C2</div><h1>Gramatika</h1></div><div class="g-search">'+I('search',21)+'<input type="search" id="finder" value="'+esc(state.q)+'" aria-label="Bilatu gramatikan" placeholder="Bilatu hitza, egitura edo adibidea…" autocomplete="off" spellcheck="false"><kbd>/</kbd></div></div><div id="gNav">'+nav()+'</div><div id="gResult"></div><div class="g-source">'+btn('gSources',I('practice',16)+'Iturriak eta irizpideak','plain tiny')+link('#lab','Aditzak eta deklinabidea'+I('arrow',16),'back')+'</div></section>');
   $('finder').oninput=()=>{state.q=$('finder').value.trim();state.searchLv='';state.limit=18;showList()};

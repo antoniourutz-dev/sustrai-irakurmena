@@ -18,7 +18,7 @@ await cloud.ready;
 const store=cloud.storage,canSave=cloud.canSaveStories(),key='sustrai-batu-v1';
 const readPlan=()=>HitzPlan.load(store.getItem(HitzPlan.key),today(),'C1');
 const plan=readPlan();
-let db={lang:'es',lv:plan.prefs.level,minutes:plan.prefs.minutes,chapter:{},choice:{},stats:{},reviews:{},notes:[],stars:[],seen:[],history:[],runs:{},custom:[],...parse(store.getItem(key),{})};
+let db={lang:'es',lv:plan.prefs.level,minutes:plan.prefs.minutes,chapter:{},finished:{},choice:{},stats:{},reviews:{},notes:[],stars:[],seen:[],history:[],runs:{},custom:[],...parse(store.getItem(key),{})};
 const T=(es,eu)=>db.lang==='eu'?eu:es,L=()=>Math.max(0,D.levels.indexOf(db.lv));
 let bank=await bankReq,timeout,routeId=0,session=null,mediaStream=null,recorder=null,soundUrl=null,clock,activeText='',recorded=false,request=0,clockEnd=0,wordIndex=0,examOrg=D.exams[db.exam]?db.exam:'HABE';
 let source=[],remoteList=[],dbOk=false,privateOk=false,topic='all',filter='all',mediaLevel='all';
@@ -52,8 +52,14 @@ function show(html){
 function popup(h,html){modal.innerHTML=wrap('<h2>'+esc(h)+'</h2>','<button class="plain" data-act="close" aria-label="Itxi · Cerrar">'+I('close')+'</button>')+html;modal.showModal()}
 const back=(where='practice',txt=T('Práctica','Praktika'))=>link('#'+where,I('back',17)+esc(txt),'back');
 const duration=()=>db.minutes===5?5:db.minutes===30?15:10;
-const chapterIndex=()=>Math.min(5,db.chapter[db.lv]||0);
-const doneChapter=()=>db.chapter[db.lv]===6;
+const passed=i=>db.finished[db.lv+i]||i<(db.chapter[db.lv]||0);
+const doneChapter=()=>Getaria.every((_,j)=>passed(j));
+const chapterIndex=()=>doneChapter()?5:Getaria.findIndex((_,j)=>!passed(j));
+function activityWeek(plan){
+ const w=HitzPlan.week(plan);
+ for(const d of w.days)if(!d.entries.length&&db.history.some(v=>v.d===d.date))d.entries=['batu'];
+ w.active=w.days.filter(d=>d.entries.length).length;return w
+}
 function levels(){
  popup(T('Mi recorrido','Nire ibilbidea'),'<p>'+T('Elige el nivel de práctica. Puedes cambiarlo en cualquier momento.','Aukeratu praktika-maila. Nahi duzunean alda dezakezu.')+'</p><div class="levels">'+D.levels.map((l,i)=>btn('level','<strong>'+l+'</strong><span>'+esc(D.angles[i][0])+'</span>',db.lv===l?'picked':'',l)).join('')+'</div><h3>'+T('Tiempo diario','Eguneko tartea')+'</h3><div class="rail">'+[5,15,30].map(m=>btn('minutes',m+' min',db.minutes===m?'primary':'soft',m)).join('')+'</div><hr>'+btn('diagnostic',T('Orientarme con 6 preguntas','6 galderako orientazioa')+I('arrow'),'primary')+'<p class="meta">'+T('Orientación de lectura. No certifica el nivel.','Irakurmenaren orientazioa. Ez da maila-ziurtagiria.')+'</p>');
 }
@@ -61,7 +67,7 @@ function tile(url,n,title,desc,meta){
  return '<a class="tile" href="#'+url+'"><div class="photo p'+n+'"></div><div class="inside"><div class="eyebrow">'+esc(meta)+'</div>'+wrap('<h3>'+esc(title)+'</h3>',I('arrow',18))+'<p>'+esc(desc)+'</p></div></a>';
 }
 function home(){
- const i=chapterIndex(),c=Getaria[i],p=readPlan(),w=HitzPlan.week(p),n=due().length,dt=today(),count=db.history.filter(h=>h.d===dt).length;
+ const i=chapterIndex(),c=Getaria[i],p=readPlan(),w=activityWeek(p),n=due().length,dt=today(),count=db.history.filter(h=>h.d===dt).length;
  const hero='<section class="hero"><div class="copy"><div class="eyebrow"><span class="dot"></span> GETARIA　 /　'+(i+1)+' '+T('DE','/')+' 6　 ·　'+esc(db.lv)+'</div><h1>'+esc(c.title)+'</h1><p>'+esc(T(['Un sobre azul en el puerto. Media foto. ¿A quién va dirigida la carta?','Tres golpes en la puerta. Alguien quiere que escuches una grabación.','Una canción entre la niebla. ¿Quién cantaba desde abajo?','Una mujer reconoce tu foto y guarda un secreto de hace treinta años.','El reloj marca las siete. Te queda una hora para reunir dos voces.','Falta un verso. Esta vez lo vas a escribir tú.'][i],c.hook))+'</p><div class="rail">'+link('#story/'+i,I('play',16)+T(doneChapter()?'Volver al final':db.runs[db.lv+i]?'Continuar':'Entrar en la historia',doneChapter()?'Amaierara':db.runs[db.lv+i]?'Jarraitu':'Hasi istorioa'),'primary')+link('#path',T('Capítulos','Atalak')+I('arrow',16),'plain')+'</div></div></section>';
  const routeLabel=T('Tu sesión de hoy','Gaurko saioa');
  const quick=(dest,icon,t,sub)=>link('#'+dest,'<span class="disc">'+I(icon,21)+'</span><span><strong>'+esc(t)+'</strong><small>'+esc(sub)+'</small></span>'+I('arrow',17),'quick');
@@ -79,7 +85,7 @@ function home(){
  '<footer>'+T('Tu progreso se guarda ','Zure aurrerapena ')+(cloud.user()?T('en tu cuenta','zure kontuan gordetzen da'):T('en este navegador','nabigatzaile honetan gordetzen da'))+' · '+link('/mi-espacio/',T('Mi espacio','Nire espazioa'),'back')+'</footer>');
 }
 function paths(){
- show(back('home','HitzBira')+'<h1>Getariako misterioa</h1><p>'+esc(D.angles[L()][1])+'</p><div class="grid cards">'+Getaria.map((c,i)=>tile('story/'+i,i%4,c.title,c.objective,((db.chapter[db.lv]||0)>i?'✓ ':'')+'0'+(i+1)+' / 06')).join('')+'</div>'+link('/#istorioa',T('Abrir la edición original de Getaria','Ireki Getariako jatorrizko bertsioa'),'soft'));
+ show(back('home','HitzBira')+'<h1>Getariako misterioa</h1><p>'+esc(D.angles[L()][1])+'</p><div class="grid cards">'+Getaria.map((c,i)=>tile('story/'+i,i%4,c.title,c.objective,(passed(i)?'✓ ':'')+'0'+(i+1)+' / 06')).join('')+'</div>'+link('/#istorioa',T('Abrir la edición original de Getaria','Ireki Getariako jatorrizko bertsioa'),'soft'));
 }
 const resource=(url,icon,t,sub)=>link(url,I(icon,25)+'<div><strong>'+esc(t)+'</strong><small>'+esc(sub)+'</small></div>'+I('arrow',17),'resource');
 function practice(){
@@ -122,6 +128,9 @@ function quiz(items,title,opts={}){
 }
 const clockHtml=()=>'<b class="clock" id="clock"></b>';
 const showAudio=id=>'<iframe title="Entzungaia" allow="autoplay" referrerpolicy="no-referrer" src="https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview" width="100%" height="110"></iframe><details><summary>'+T('Si no se reproduce','Entzuten ez bada')+'</summary><p>'+T('Comprueba el acceso de Drive o selecciona tu copia local del audio.','Egiaztatu Driveko sarbidea edo aukeratu tokiko audioa.')+'</p><input type="file" id="local" accept="audio/*"><audio id="myAudio" controls></audio></details>';
+function bindLocal(){
+ if($('local'))$('local').onchange=()=>{const f=$('local').files[0];if(f){clearBlob();soundUrl=URL.createObjectURL(f);$('myAudio').src=soundUrl}};
+}
 function listenBtn(text){
  activeText=text;
  return btn('speak',I('sound',17)+T('Escuchar','Entzun'),'soft tiny')+btn('slow','0,75×','soft tiny');
@@ -144,7 +153,7 @@ function nextQ(){
  (opts.test?'':btn('skip',T('No lo sé todavía','Oraindik ez dakit'),'plain skipq'));
  if(q.drive&&$('soundDock')?.dataset.track===q.drive){$('panelHead').innerHTML=header;$('panelBody').innerHTML=body}
  else frame((q.drive?'<div id="soundDock" data-track="'+esc(q.drive)+'">'+showAudio(q.drive)+'</div>':'')+'<div id="panelBody">'+body+'</div>','<div id="panelHead">'+header+'</div>');
- if(q.drive&&$('local'))$('local').onchange=()=>{const f=$('local').files[0];if(f){clearBlob();soundUrl=URL.createObjectURL(f);$('myAudio').src=soundUrl}};
+ if(q.drive)bindLocal();
  if($('fill'))$('fill').onsubmit=e=>{e.preventDefault();if(B.clean($('typed').value))answer($('typed').value)};
  tick();
 }
@@ -218,7 +227,7 @@ function storyOutput(i){
  produce({id:'st'+db.lv+i,title:c.title,lead:L()===0?T('Di tu frase y devuelve la pregunta.','Esan zure esaldia eta egin galdera bat.'):a[1],text:L()<=1?m[0]:c.story,model:L()===0?m[6]:L()===1?c.model:a[2]+' · '+c.voice,checks:a[3],task:'story',oral:true,branch:i});
 }
 function storyEnd(i){
- db.chapter[db.lv]=Math.max(i+1,db.chapter[db.lv]||0);delete db.runs[db.lv+i];save();
+ db.finished[db.lv+i]=true;delete db.runs[db.lv+i];save();
  const c=Getaria[i];frame('<div class="eyebrow">GETARIA · '+(i+1)+' / 6</div><h1>'+esc(c.title)+'</h1><p class="quote">'+esc(c.ending)+'</p><h3>'+T('Fuera del puerto','Portutik kanpo')+'</h3><p>'+esc(D.shift[i][0])+'</p><details><summary>'+T('Una respuesta posible','Erantzun posible bat')+'</summary><p>'+esc(D.shift[i][1])+'</p><b>'+esc(D.shift[i][2])+'</b></details><div class="rail">'+link(i<5?'#story/'+(i+1):'#course',T(i<5?'Siguiente capítulo':'Radio de barrio',i<5?'Hurrengo atala':'Auzoko irratia')+I('arrow'),'primary')+link('#notes',T('Mi cuaderno','Koadernoa'))+'</div>',back('home','HitzBira'));
 }
 function diagnostic(){
@@ -269,7 +278,9 @@ function talkItem(i){
 function produce(o){
  cleanMedia();work=o;turn=0;recorded=false;
  const draft=key+'-'+o.id;
- const saved=o.local?'':store.getItem(draft)||store.getItem(draft+'-first')||'';
+ const previous=o.local||!o.reply?'':store.getItem(draft+'-first');
+ const saved=o.local?'':store.getItem(draft)||'';
+ if(previous){o.first=previous;turn=1}
  const caps=o.min?' / '+o.min:'';
  const criteria=L()<2?['Ulertzen da · Se entiende','Erantzun dut · He respondido','Beste txanda bat eman dut · He dado paso']:['Egokitasuna · '+T('He respondido a quien me habla','Solaskideari egokitu natzaio'),'Koherentzia · '+T('Las ideas están conectadas','Ideiak lotu ditut'),'Zuzentasuna · '+T('He revisado verbos y casos','Aditzak eta kasuak berrikusi ditut')];
  frame(wrap('<div class="eyebrow">'+esc(o.tag||db.lv+' · '+(o.oral?'MINTZAMENA':'IDAZMENA'))+'</div>',clockHtml())+'<h1>'+esc(o.title)+'</h1><p>'+lines(o.lead)+'</p><div class="excerpt" id="stimulus">'+lines(o.text)+'</div><div class="rail">'+(o.local?'':listenBtn(o.text))+'</div>'+
@@ -286,8 +297,14 @@ function produce(o){
    const markers=['izan ere','beraz','bestetik','horregatik','hala ere','aldiz','arren','ondorioz','nahiz eta','baina','ordea','gainera','behintzat','dena den','alegia'].filter(x=>(' '+B.norm(value).replace(/[.,!?;:]/g,' ')+' ').includes(' '+x+' '));
    $('markers').textContent=markers.length?'Lokailuak · '+markers.join(', '):'';
  };
+ if(previous)showReply(previous);
  update();$('draft').oninput=()=>{update();if(!o.local&&canSave)store.setItem(draft,$('draft').value)};
  if(o.time)startClock(o.time*60,()=>{$('clock').textContent=T('Tiempo cumplido · revisión','Denbora amaituta · berrikuspena');say(T('Ha terminado el tiempo de práctica. Revisa tu respuesta.','Denbora amaitu da. Berrikusi erantzuna.'))});
+}
+function showReply(v){
+ $('reply').innerHTML=(v?'<p class="mine">'+lines(v)+'</p>':'')+'<p class="reply">'+lines(work.reply)+'</p>';
+ activeText=work.reply;
+ $('step').innerHTML=btn('compare',T('Contrastar respuesta','Alderatu erantzuna')+I('arrow'),'primary');
 }
 function compare(){
  const v=$('draft').value.trim();
@@ -295,11 +312,9 @@ function compare(){
  if(!recorded&&!v)return say(T('Escribe, graba o confirma tu respuesta oral.','Idatzi, grabatu edo baieztatu ahozko erantzuna.'));
  if(!turn&&work.reply){
    work.first=v;turn=1;if(canSave&&!work.local&&v)store.setItem(key+'-'+work.id+'-first',v);cleanMedia();recorded=false;$('playback').innerHTML='';
-   $('reply').innerHTML=(v?'<p class="mine">'+lines(v)+'</p>':'')+'<p class="reply">'+lines(work.reply)+'</p>';
-   activeText=work.reply;$('draft').value='';$('draft').dispatchEvent(new Event('input'));
-   $('step').innerHTML=btn('compare',T('Contrastar respuesta','Alderatu erantzuna')+I('arrow'),'primary');$('draft').focus();return;
+   showReply(v);$('draft').value='';$('draft').dispatchEvent(new Event('input'));$('draft').focus();return;
  }
- $('check').hidden=false;$('step').hidden=true;$('check').scrollIntoView({block:'nearest'});
+ clearInterval(clock);clockEnd=0;$('check').hidden=false;$('step').hidden=true;$('check').scrollIntoView({block:'nearest'});
 }
 function note(o,quiet=false){
  if(!o.text?.trim())return say(T('Escribe primero.','Idatzi lehenik.'));
@@ -409,8 +424,8 @@ async function remote(code){
    }
    if(area==='pair')return produce({...o,lead:b[0],text:b[1],model:b[2],reply:b[3],second:b[4],checks:b[5],extra:b[6],oral:true});
    const more=area==='scene'?()=>produce({...o,lead:b[10],text:b[2],model:b[11],checks:b[12],extra:b[13],oral:true}):area==='radio'?()=>produce({...o,lead:'Mintzamena',text:B.cleanMD(b.challenge),model:'Entzun dudanaren arabera… / Nik, aldiz, …',checks:'Bereizi hizlariak esan duena eta zure iritzia.',oral:true}):()=>produce({...o,lead:'Laburtu ideia bat eta eman zure iritzia.',text:title,model:'Gaiari dagokionez, … / Hala ere, …',checks:'Eman adibide bat eta desberdindu datua eta iritzia.'});
-   if(!row.qty){frame(uiTitle(title,'AUDIOA')+showAudio(b.drive)+'<p>'+esc(B.cleanMD(b.challenge))+'</p>'+btn('extend',T('Responder','Erantzun'),'primary'),back('course','Irratia'));session={opts:{continue:more}};return;}
-   quiz(B.format(row),title,{task:area==='reading'?'reading':area==='radio'?'talk':'practice',continue:more,return:'course'});
+   if(!row.qty){frame(uiTitle(title,'AUDIOA')+showAudio(b.drive)+'<p>'+esc(B.cleanMD(b.challenge))+'</p>'+btn('extend',T('Responder','Erantzun'),'primary'),back('course','Irratia'));session={opts:{continue:more}};bindLocal();return;}
+   quiz(B.format(row),title,{task:area==='reading'?'reading':area==='radio'?'audio':'practice',continue:more,return:'course'});
  }catch{frame('<p>'+T('No se ha podido abrir la ficha con esta sesión.','Ezin izan da fitxa ireki saio honetan.')+'</p>'+back('course','Irratia'))}
 }
 function listening(){
@@ -421,7 +436,7 @@ function listening(){
 }
 function audioPage(i){
  const [lv,title,url,lead,hint]=D.media[i];const model=hint||'Lehenik, gai nagusia … / Hori argitzeko, hizlariak … / Nire zalantza da …';
- produce({title,id:'eoia'+i,back:'listen',lead:T('Escucha una vez sin escribir. A la segunda, apunta un dato que puedas justificar.','Entzun lehen aldiz ezer idatzi gabe. Bigarrenean, idatzi egiazta dezakezun datu bat.'),tag:'ENTZUMENA · HEO '+lv,text:lead,model,task:'audio',checks:T('Vuelve a localizar el fragmento que justifica tu respuesta. El ejercicio es de autocorrección.','Aurkitu erantzuna justifikatzen duen pasartea. Zuk zeuk berrikusi erantzuna.')});
+ produce({title,id:'eoia'+i,back:'listen',restart:()=>audioPage(i),lead:T('Escucha una vez sin escribir. A la segunda, apunta un dato que puedas justificar.','Entzun lehen aldiz ezer idatzi gabe. Bigarrenean, idatzi egiazta dezakezun datu bat.'),tag:'ENTZUMENA · HEO '+lv,text:lead,model,task:'audio',checks:T('Vuelve a localizar el fragmento que justifica tu respuesta. El ejercicio es de autocorrección.','Aurkitu erantzuna justifikatzen duen pasartea. Zuk zeuk berrikusi erantzuna.')});
  $('stimulus').nextElementSibling.remove();$('stimulus').insertAdjacentHTML('beforebegin','<audio preload="metadata" id="track" controls src="'+esc(url)+'"></audio><div class="rail">'+btn('rewind','−10 s','soft tiny')+btn('speed','0,8×','soft tiny')+btn('speed','1×','soft tiny','1')+btn('bookmark',T('Marcar inicio','Markatu hasiera'),'soft tiny')+btn('frommark',T('Repetir','Errepikatu'),'soft tiny')+'</div><small id="clip"></small><small>'+link(D.exams.EOI[3],T('Fuente · Gobierno Vasco','Iturria · Eusko Jaurlaritza'),'back')+'</small>');
  $('track').onerror=ev=>{if(ev.target!==$('track')||!$('clip'))return;$('clip').textContent=T('El audio externo no responde. Prueba otra pista o el testimonio de Getaria.','Kanpoko audioak ez du erantzuten. Probatu beste pista bat edo Getariako lekukotza.')};
 }
@@ -491,7 +506,7 @@ async function review(){
  quiz(items,T('Repaso','Berrikuspena'),{task:'review',return:'notes',continue:()=>useCard(items[0])});
 }
 function notes(){
- const w=HitzPlan.week(readPlan()),n=due().length;
+ const w=activityWeek(readPlan()),n=due().length;
  const stat=Object.entries(db.stats).map(([skill,v])=>'<div class="stat"><strong>'+v.right+'/'+v.total+'</strong><small>'+esc(({grammar:'Gramatika',reading:'Irakurmena',listening:'Entzumena'})[skill]||skill)+'</small></div>').join('');
  const words=db.stars.map((w,i)=>'<details><summary>'+esc(w.term)+'</summary><p>'+lines(w.explanation)+'</p><div class="rail">'+btn('apply',T('Usar en mi frase','Nire esaldian erabili'),'soft',i)+btn('unpin',T('Quitar','Kendu'),'plain',i)+'</div></details>').join('');
  const textos=db.notes.map((r,i)=>'<details><summary>'+esc(r.title)+' · '+new Date(r.day*86400000).toISOString().slice(0,10)+'</summary><p>'+lines(r.text)+'</p>'+btn('revise',T('Reescribir','Berridatzi'),'soft',i)+'</details>').join('');
@@ -542,7 +557,7 @@ const actions={
  retry:()=>{const s=session;quiz(s.errors.map(B.again),s.title,{...s.opts,test:false,time:0})},extend:()=>session.opts.continue(),
  before:()=>{recorded=true;say(T('Respuesta oral indicada. Continúa para contrastarla.','Ahozko erantzuna adierazita. Jarraitu alderatzeko.'))},
  copyDraft:()=>note({title:work.title,text:$('draft').value}),record:recordVoice,compare,complete,
- redo:()=>{const text=$('draft')?.value||'';if(text&&!work.local)note({title:work.title,text},true);produce({...work,first:''})}
+ redo:()=>{const text=$('draft')?.value||'';if(text&&!work.local)note({title:work.title,text},true);if(work.restart)return work.restart();produce({...work,first:''})}
 };
 function quizReset(){routeId++;clearInterval(clock);clockEnd=0;cleanMedia();session=null;work=null}
 function syncPrefs(){

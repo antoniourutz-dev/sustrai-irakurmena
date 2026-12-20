@@ -5,7 +5,7 @@ const Batu = (() => {
  const norm=s=>clean(s).toLocaleLowerCase('eu').replace(/[.!?]+$/u,'');
  const shuffle=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const choice=(id,prompt,answer,wrong,why,extra={})=>({id,prompt,answer,options:shuffle([answer,...wrong]),why,...extra});
- const match=(q,v)=>!!clean(v)&&(q.options?.length?clean(v)===clean(q.answer):String(q.answer).split(' / ').some(a=>norm(a)===norm(v)));
+ const match=(q,v)=>!!clean(v)&&(clean(v)===clean(q.answer)||(!q.options?.length&&String(q.answer).split(' / ').some(a=>norm(a)===norm(v))));
  const cleanMD=s=>String(s||'').replace(/\[([^\]]*)\]\(https?:\/\/[^)]+\)/g,'$1').replace(/\*\*/g,'').trim();
  const grammar=c=>choice('g.'+c.id,c.prompt,c.answer,c.wrong,c.why,{name:c.title,topic:c.family,help:[c.explain,...c.examples||[]].join('\n'),type:'grammar'});
  function story(index,lv,chapters){
@@ -54,9 +54,9 @@ const Batu = (() => {
  function decline(data,kase,number){
    return data.flatMap((m,mi)=>Object.entries(m.forms).flatMap(([k,val])=>{
      if(kase!=='*'&&kase!==k)return [];
-     return val.flatMap((a,n)=>!a||a==='-'||number!=='*'&&n!==Number(number)?[]:[{
-       id:'d.'+mi+'.'+k+'.'+n,type:'grammar',name:'Deklinabidea · '+k,prompt:m.lemma+' → '+k+' · '+['singularra','plurala','mugagabea'][n],
-       answer:a,why:m.lemma+' → '+k+' · '+val.map((v,j)=>v?['sg','pl','mgg'][j]+' = '+v:'').filter(Boolean).join(' / '),help:m.group
+     return val.flatMap((a,n)=>!a||a==='-'||number!=='*'&&(m.fixed||n!==Number(number))?[]:[{
+       id:'d.'+mi+'.'+k+'.'+n,type:'grammar',name:'Deklinabidea · '+k,prompt:m.lemma+' → '+k+' · '+(m.fixed?'forma finkoa':['singularra','plurala','mugagabea'][n]),
+       answer:[a,...m.variants?.[k+':'+(m.fixed?'fixed':['sg','pl','mgg'][n])]||[]].join(' / '),why:m.lemma+' → '+k+' · '+(m.fixed?a:val.map((v,j)=>v?['sg','pl','mgg'][j]+' = '+v:'').filter(Boolean).join(' / ')),help:m.group
      }]);
    }));
  }

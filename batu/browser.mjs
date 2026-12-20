@@ -38,10 +38,6 @@ try{
  for(const w of [390,820,1440,350]){
    await p.setViewportSize({width:w,height:w===1440?950:844});
    await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
-   if([1440,390,820].includes(w)){
-     await p.waitForLoadState('load');
-     await fs.writeFile('dist/batu/test-'+w+'.txt',(await p.screenshot({type:'jpeg',quality:67})).toString('base64'));
-   }
    console.log('BATU_SCREEN',w,await p.locator('.hero').boundingBox());
    for(const [h,s] of [['practice','.resource'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
  }
@@ -55,7 +51,7 @@ try{
  await click('compare');await click('complete');await p.locator('.quote').waitFor();
  await at('review','.answers');await click('pick');await click('next');
  await at('talk','#draft');await p.locator('#draft').fill('Kafea');await click('compare');await p.locator('#reply .reply').waitFor();
- await p.locator('#draft').fill('Ura');await click('compare');await click('complete');
+ await p.locator('#draft').fill('Ura');await p.reload();await p.locator('#reply .reply').waitFor();assert.equal(await p.locator('#draft').inputValue(),'Ura');await click('compare');await click('complete');
  await at('life','#sms');await click('life');await p.locator('#draft').waitFor();
  await at('custom','#theme');await click('custom');await click('pick');await click('next');
  await at('lab','#sys');await click('verb');await p.locator('#typed').fill('naiz');await p.locator('#fill button').click();
@@ -67,6 +63,7 @@ try{
  await at('audio/0','#track');await at('notes','.stat');
  assert((await p.locator('details').count())>=3);
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
+ assert(p.url().includes('/laborategia/'));assert.equal(await p.locator('.hb-brand-link').first().getAttribute('href'),'/batu/');
  const audio=await audioChecks;console.log('BATU_MEDIA',audio.filter(x=>x===true).length,audio.filter(x=>x!==true));
  console.log('BATU_BIRA',await p.locator('#app').innerText().then(s=>s.slice(0,70)));
  console.log('BATU_BROWSER',errors.length,errors.slice(0,8));assert.equal(errors.length,0);

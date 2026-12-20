@@ -48,6 +48,8 @@ async function copy(path){
       value=value.replace(/<script[^>]*\/pwa\.js[^>]*><\/script>/,'').replace(/<link[^>]*manifest\.webmanifest[^>]*>/,'');
     }
     value=value.replaceAll('"/?aditzak=', '"/laborategia/?aditzak=');
+    if(path==='app.js')value=value.replace('const url="/"+(p.toString()', 'const url="/laborategia/"+(p.toString()');
+    if(path==='index.html')value=value.replaceAll('href="/" onclick="event.preventDefault();go(0)"','href="/batu/" aria-label="HitzBira"');
     bytes=value;
   }
   await put('laborategia/'+path,bytes);

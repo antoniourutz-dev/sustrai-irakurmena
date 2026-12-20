@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const script=['istorioak/ikastaroa.js','batu/content.js','batu/gasteiz.js','batu/azterketak.js','batu/engine.js','batu/ikasgaiak.js','batu/gaiak.js','batu/paradigmak.js','batu/gramategia.js','batu/gramatika.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
+const script=['istorioak/ikastaroa.js','batu/content.js','batu/gasteiz.js','batu/azterketak.js','batu/engine.js','batu/ikasgaiak.js','batu/gaiak.js','batu/paradigmak.js','batu/gramategia.js','batu/azpiatalak.js','batu/sakondu.js','batu/gramatika.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
 const {HBParadigmak,HBEgoerak,createHBGrammar,HBGramatika,Getaria,Gasteiz,Saiakerak,Batu:b,BatuData:d}=vm.runInNewContext(script+'\n;({HBParadigmak,HBEgoerak,createHBGrammar,HBGramatika,Getaria,Gasteiz,Saiakerak,Batu,BatuData})',{document:{addEventListener(){}}});
 new vm.Script(fs.readFileSync('batu/app.js','utf8'));
 const bank=JSON.parse(fs.readFileSync('dist/batu/banks.json','utf8'));
@@ -26,6 +26,31 @@ for(const [i,row] of Gasteiz.entries()){
 const ni=b.decline(bank.decl,'NOREN','*').find(q=>q.prompt.startsWith('ni →'));
 assert(b.match(ni,'ene')&&b.match(ni,'nire')&&!b.match(ni,'zure'));
 const g=createHBGrammar({B:b,D:d,bank,btn:()=>'',db:{lv:'C1'}});
+{
+ const s=g.sakon;
+ assert.equal(s.rows.length,613);
+ for(const key of ['unit','title','desc','sample','pair'])assert.equal(new Set(s.rows.map(x=>x[key])).size,s.rows.length,key);
+ for(const r of s.rows){
+  assert(d.levels.includes(r.level)&&Number.isInteger(r.page)&&r.page>0&&r.unit.startsWith(r.parent+'.'),r.unit);
+  assert.equal(g.locate(r.unit)[0].id,r.id,r.unit);
+  assert(g.lab.rows.some(x=>x.unit===r.parent));
+  const [a,c]=g.questions(r);check(a);check(c);
+  assert.equal(a.prompt.replace('_____',a.answer),r.sample);
+  assert(c.prompt.endsWith(r.pair.replace(c.answer,'_____'))||c.prompt.split('\n').pop().replace('_____',c.answer)===r.pair);
+  assert.equal(c.literal,true);assert(!b.match(c,c.answer+'!'));
+  assert(!/[\[\]~]/.test(r.sample+r.pair));
+ }
+ assert.equal(s.volumes.length,8);
+ assert.equal(s.volumes.flatMap(v=>v.items).length,130);
+ for(const v of s.volumes){
+  assert(v.lead&&v.model&&v.criteria.length===3&&v.items.length);
+  for(const w of v.items){
+    const t=s.task(w);check(t);
+    assert(Number(w.page)>0&&w.why&&s.rows.some(x=>x.id===t.lesson&&x.unit===w.unit),w.id)
+  }
+ }
+ console.log('BATU_AZPI 613 sections, 1226 drills, 130 contextual exercises and 8 workshops OK');
+}
 assert.equal(g.books.length,72);
 assert.equal(Object.keys(HBGramatika.references).length,bank.cards.length);
 for(const c of bank.cards){

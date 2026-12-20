@@ -5,7 +5,7 @@ const Batu = (() => {
  const norm=s=>clean(s).toLocaleLowerCase('eu').replace(/[.!?]+$/u,'');
  const shuffle=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const choice=(id,prompt,answer,wrong,why,extra={})=>({id,prompt,answer,options:shuffle([answer,...wrong]),why,...extra});
- const match=(q,v)=>!!clean(v)&&(clean(v)===clean(q.answer)||(!q.options?.length&&String(q.answer).split(' / ').some(a=>norm(a)===norm(v))));
+ const match=(q,v)=>!!clean(v)&&(clean(v)===clean(q.answer)||(!q.literal&&!q.options?.length&&String(q.answer).split(' / ').some(a=>norm(a)===norm(v))));
  const cleanMD=s=>String(s||'').replace(/\[([^\]]*)\]\(https?:\/\/[^)]+\)/g,'$1').replace(/\*\*/g,'').trim();
  const grammar=c=>choice('g.'+c.id,c.prompt,c.answer,c.wrong,c.why,{name:c.title,topic:c.family,help:[c.explain,...c.examples||[]].join('\n'),type:'grammar'});
  function story(index,lv,chapters){

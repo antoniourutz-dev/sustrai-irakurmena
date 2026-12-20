@@ -39,7 +39,7 @@ try{
    await p.setViewportSize({width:w,height:w===1440?950:844});
    await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
    console.log('BATU_SCREEN',w,await p.locator('.hero').boundingBox());
-   for(const [h,s] of [['lib','.g-open'],['bizi/nori','#mStage'],['atal','.m-index'],['atal/4.11','.m-list'],['fitxa/argi-4.11.3','#mReg'],['erronka/EGA','.m-focus'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
+   for(const [h,s] of [['lib','.g-open'],['sakon','.sk-card'],['koadernoak','.sk-cover'],['koadernoak/18','.sk-line'],['fitxa/sakon-6.3.8.2','.sk-view'],['bizi/nori','#mStage'],['atal','.m-index'],['atal/4.11','.m-list'],['fitxa/argi-4.11.3','#mReg'],['erronka/EGA','.m-focus'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
  }
  await p.setViewportSize({width:390,height:844});
  await at('home','.hero');
@@ -149,6 +149,19 @@ try{
  assert((await p.locator('details').count())>=3);
  await at('write','#draft');for(let i=0;i<15;i++){await p.locator('#draft').fill('Gorde nire testua '+i);await click('copyDraft')}
  await p.reload();await at('notes','.stat');assert((await p.locator('details').filter({hasText:'Gorde nire testua'}).count())===15);console.log('BATU_NOTEBOOK older drafts retained');
+ await at('sakon','.sk-card');await p.locator('#skQuery').fill('6.3.8.2');
+ assert.equal(await p.locator('.sk-card').count(),1);await p.locator('.sk-card').click();await p.locator('.sk-view').waitFor();
+ assert.equal(await p.locator('.sk-example mark').count(),2);await click('sBuild');
+ await p.locator('.sk-bank button').first().click();assert.equal(await p.locator('.sk-output button').count(),1);
+ await p.locator('.sk-output button').first().click();assert.equal(await p.locator('.sk-output button').count(),0);
+ await click('sReveal');await sized();await click('sClose');
+ await click('sStart');await p.locator('.option').filter({hasText:'dagoen'}).click();await click('next');
+ await p.locator('#typed').fill('Nahiz eta');await p.locator('#fill button').click();await click('next');
+ await p.locator('[data-act=extend]').waitFor();await p.reload();await p.locator('.sk-kicker').filter({hasText:'Biak eginda'}).waitFor();
+ await at('koadernoak/18','.sk-line');await click('sOne');await p.locator('.option').first().waitFor();
+ await at('koadernoak/20','.sk-line');await click('sMission');await p.locator('#draft').waitFor();await sized();
+ await at('koadernoak/17','.sk-line');await click('sSpeak');await p.locator('#record').waitFor();await sized();
+ console.log('BATU_SAKON filter, ordering, recall, progress, workshop, writing and speaking OK');
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
  assert(p.url().includes('/laborategia/'));assert.equal(await p.locator('.hb-brand-link').first().getAttribute('href'),'/batu/');
  assert(!(await p.locator('#app').innerText()).includes('Ayuda en castellano'));

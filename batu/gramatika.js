@@ -6,7 +6,7 @@ function createHBGrammar(env){
  const subjects=['','Idazkera eta ahoskera','Izena eta haren ingurua','Deklinabidea','Aditza','Esaldiaren antolaketa','Perpausen arteko loturak','Testua eta diskurtsoa','Eguneroko esapideak'];
  const notes=['','Hotsak, ortografia eta puntuazioa','Determinatzaileak, izenordainak eta maila','Kasuak, lekuak eta mugatasuna','Pertsonak, denbora, modua eta erregimena','Galderak, ezezkoa eta galdegaia','Menderakuntza, juntadura eta loturak','Kohesioa, ikuspegia eta antolatzaileak','Denbora, kopurua eta harremanak'];
  const levels=D.levels, goals=['Nire burua aurkeztu eta ingurua deskribatu','Eguneroko egoeretan zehaztasunez moldatu','Gertatutakoa kontatu eta iritzia eman','Ideiak lotu eta aukerak arrazoitu','Argudioak antolatu eta ñabardurak zaindu','Esanahia, ahotsa eta erregistroa landu'];
- const styles=['Ikasgaia','Praktika','Azterketa xehea','Kontsulta','Erronka'];
+ const styles=['Ikasgaia','Praktika','Azterketa xehea','Kontsulta','Erronka','Azpiatala'];
  const plain=s=>String(s||'').replace(/\*/g,'');
  const mark=s=>esc(s).replace(/\*([^*]+)\*/g,'<mark>$1</mark>');
  const fold=s=>String(s??'').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\d]+/gu,' ').trim();
@@ -14,7 +14,7 @@ function createHBGrammar(env){
  const rich=s=>String(s||'').split(/\n+/).filter(Boolean).map(t=>'<p>'+esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>')+'</p>').join('');
  const eu=s=>!/[¿¡]|\b(?:castellano|español|traducir|ejemplo|respuesta correcta|se utiliza|cuando el|la oración|por ejemplo)\b/i.test(s);
  const stamp=(r)=>r.unit?'§ '+r.unit+' · '+r.page+'. or.':'';
- const norm=r=>({...r,head:fold(r.title),index:fold([r.title,r.desc,r.tags,r.a,r.b,r.note,r.task,HBGramatika.scenes[r.id]?.flat(2).join(' '),subjects[r.subject],r.unit].join(' '))});
+ const norm=r=>({...r,head:fold(r.title),terms:fold(r.tags),index:fold([r.title,r.desc,r.tags,r.a,r.b,r.note,r.task,HBGramatika.scenes[r.id]?.flat(2).join(' '),subjects[r.subject],r.unit].join(' '))});
  const books=HBGramatika.lessons.map(([id,level,unit,page,title,desc,a,b,note,exercise,wrong,task,tags],i)=>norm({id,level,unit,page,title,desc,a,b,note,exercise,wrong,task,tags,subject:Number(unit[0]),kind:0,pos:i%12}));
  const practice=(bank?.cards||[]).flatMap(c=>{
   const ref=HBGramatika.references[c.id];if(!ref)return [];
@@ -22,7 +22,8 @@ function createHBGrammar(env){
   return [norm({id:c.id,level,unit,page,title:c.title,desc:c.explain,kind:1,subject:+unit[0],tags:[c.fn,c.contrast,...c.examples||[]].join(' '),card:c})];
  });
  const lab=createGramategia(env,subjects,norm);
- const base=books.concat(practice,lab.rows);
+ const sakon=createSakon(env,subjects,norm,fold,lab);
+ const base=books.concat(practice,lab.rows,sakon.rows);
  const topics={'Puntuazioa':1,'Ortografia eta hitz-eraketa':1,'Izen-sintagma':2,'Deklinabidea':3,'Aditza':4,'Perpausa eta sintaxia':6,'Perpausa':5,'Lokailuak':7,'Kohesioa':7,'Testu motak':7,'Erregistroa':7};
  function which(t,cat){
   if(/orduak|data |urterik/.test(t))return 8;
@@ -59,6 +60,7 @@ function createHBGrammar(env){
   });return connect
  }
  function questions(r){
+  if(r.kind===5)return sakon.questions(r);
   if(r.kind===1)return [{...B.grammar(r.card),lesson:r.id}];
   if(r.kind)return [];
   const [slot,answer]=r.exercise.match(/\[([^\]]+)\]/);
@@ -94,14 +96,14 @@ function createHBGrammar(env){
  const spread=(v,ids=[],limit=4)=>v.filter(r=>!ids.includes(r.id)).slice(0,limit);
  const matches=(q,level='')=>{
   const term=fold(q);if(!term)return [];
-  const bits=term.split(' '),rank=r=>r.head===term?0:r.head.startsWith(term)?1:r.head.includes(term)?2:fold(r.tags).includes(term)?3:r.index.includes(term)?4:5;
+  const bits=term.split(' '),rank=r=>r.unit&&fold(r.unit)===term?-1:r.head===term?0:r.head.startsWith(term)?1:r.head.includes(term)?2:r.terms.includes(term)?3:r.index.includes(term)?4:5;
   return catalog.filter(r=>(!level||level===r.level)&&bits.every(w=>r.index.includes(w))).sort((a,b)=>rank(a)-rank(b)||Number(b.level===state.lv)-Number(a.level===state.lv)||a.kind-b.kind);
  };
  function path(){
   const lv=state.lv,all=track(lv),pass=all.filter(done).length,cur=queue(lv);
   const heading=pass===all.length?'Berrikusi':progress.last[lv]===cur.id?'Jarraitu ikasgaia':'Hasi ikasgaia';
   return '<div class="g-map">'+levelsRow(lv,false)+'<p class="meta">'+goals[levels.indexOf(lv)]+'</p></div>'+
-   lab.portal(lv)+'<div class="g-open"><div class="g-lead"><div class="eyebrow">'+lv+'　·　'+(cur.pos+1)+'. IKASGAIA</div><h2>'+esc(cur.title)+'</h2><p>'+esc(cur.desc)+'</p>'+link(bookUrl(cur.id),heading+I('arrow',17),'primary')+'</div><div class="g-sample"><span class="eyebrow">ALDERATU</span><p>'+mark(cur.a)+'</p><span class="g-line"></span><p>'+mark(cur.b)+'</p></div></div>'+
+   sakon.portal(lv)+lab.portal(lv)+'<div class="g-open"><div class="g-lead"><div class="eyebrow">'+lv+'　·　'+(cur.pos+1)+'. IKASGAIA</div><h2>'+esc(cur.title)+'</h2><p>'+esc(cur.desc)+'</p>'+link(bookUrl(cur.id),heading+I('arrow',17),'primary')+'</div><div class="g-sample"><span class="eyebrow">ALDERATU</span><p>'+mark(cur.a)+'</p><span class="g-line"></span><p>'+mark(cur.b)+'</p></div></div>'+
    '<div class="g-crumb"><h2>'+lv+' · Ikasgaiak</h2><div><span>'+pass+' / '+all.length+' landuta</span><progress max="'+all.length+'" value="'+pass+'"></progress></div></div>'+
    '<div class="g-course">'+all.map((r,j)=>row(r,String(j+1).padStart(2,'0'))).join('')+'</div>'+
    '<div class="rail">'+btn('gUnit','Mailako ariketak '+I('arrow',16),'primary',lv)+btn('gAll','Maila honetako sarrera guztiak','soft',lv)+'</div>';
@@ -200,7 +202,7 @@ function createHBGrammar(env){
  ];
  function locate(u){
   const related=catalog.filter(t=>t.unit&&(t.unit===u||u.startsWith(t.unit+'.')||t.unit.startsWith(u+'.')));
-  const rank=t=>Math.abs(t.unit.split('.').length-u.split('.').length)*10+(t.kind===4?0:1);
+  const rank=t=>Math.abs(t.unit.split('.').length-u.split('.').length)*10+(t.kind===5?-1:t.kind===4?0:1);
   return related.sort((a,b)=>rank(a)-rank(b));
  }
  function refDialog(key){
@@ -215,17 +217,17 @@ function createHBGrammar(env){
  }
  function research(key){
   const t=lookup(key);if(!t)return;
-  const [lead,...criteria]=workshop[Number(t.unit[0])],r=locate(t.unit).find(x=>x.kind===4);
+  const [lead,...criteria]=workshop[Number(t.unit[0])],r=locate(t.unit).find(x=>x.kind===5&&x.unit===t.unit)||locate(t.unit).find(x=>x.kind===4);
   document.querySelector('dialog[open]')?.close();
   produce({id:'terminoa',title:'Nire bi adibideak',task:'note',tag:'GRAMATIKA · NORBERAREN LANA',local:true,textOnly:true,lead,
     text:t.term+' · § '+t.unit+' · '+Number(t.orria)+'. or.\nIdatzi bi bertsio eta alderatu. Ariketa honetako testua ez da gordeko.',
     model:'Lehenengo esaldian … erabili dut, … adierazteko. Bigarrenean, … aldatu dut. Horren ondorioz, …',
     checks:'Begiratu aipatutako orrialdea. Egiaztatu terminoaren erabilera eta aztertu ea testuinguruak beste aukerarik onartzen duen.',criteria,back:r?'fitxa/'+r.id:'lib'});
  }
- const src=r=>r.unit?'<div class="g-bib"><b>Kontsultarako</b><p>Ilari Zubiri eta Entzi Zubiri, <i>Euskal Gramatika Osoa</i>. 3. argitalpena, 2012. '+stamp(r)+'</p><small>Atalaren hasierako erreferentzia. Azalpena eta adibideak HitzBirarenak dira.</small></div>':'';
+ const src=r=>r.unit?'<div class="g-bib"><b>Kontsultarako</b><p>Ilari Zubiri eta Entzi Zubiri, <i>Euskal Gramatika Osoa</i>. 3. argitalpena, 2012. '+stamp(r)+'</p><small>Erreferentzia bibliografikoa. Azalpena eta adibideak HitzBirarenak dira.</small></div>':'';
  function connections(r){
-  const words=new Set((r.head+' '+fold(r.tags)).split(' ').filter(w=>w.length>3&&!['dira','izan','dugu','nola','beste','dago','perpaus','esaldi','adibide'].includes(w)));
-  const rank=v=>((r.unit&&v.unit&&r.unit===v.unit)?12:r.unit&&v.unit&&r.unit.split('.').slice(0,3).join('.')===v.unit.split('.').slice(0,3).join('.')?7:0)+(v.subject===r.subject?2:0)+Array.from(words).filter(w=>(' '+v.head+' '+fold(v.tags)+' ').includes(' '+w+' ')).length*3+Number(v.level===r.level);
+  const words=new Set((r.head+' '+r.terms).split(' ').filter(w=>w.length>3&&!['dira','izan','dugu','nola','beste','dago','perpaus','esaldi','adibide'].includes(w)));
+  const rank=v=>(r.parent&&r.parent===v.unit?18:r.parent&&r.parent===v.parent?10:0)+((r.unit&&v.unit&&r.unit===v.unit)?12:r.unit&&v.unit&&r.unit.split('.').slice(0,3).join('.')===v.unit.split('.').slice(0,3).join('.')?7:0)+(v.subject===r.subject?2:0)+Array.from(words).filter(w=>(' '+v.head+' '+v.terms+' ').includes(' '+w+' ')).length*3+Number(v.level===r.level);
   return catalog.filter(v=>v.id!==r.id).map(v=>({v,score:rank(v)})).filter(s=>s.score>1).sort((a,b)=>b.score-a.score).map(v=>v.v)
  }
  function related(r){
@@ -301,14 +303,16 @@ function createHBGrammar(env){
    catch{if(current()&&$('gReading'))$('gReading').innerHTML='<p>'+esc(r.desc)+'</p>'+btn('gReload','Berriro saiatu','soft',id)}
    return;
   }
-  show(pane(r,(r.kind===4?lab.article(r):r.kind===1?cardPage(r):r.kind===3?smallPage(r):guidePage(r))+originPanel(r)));
+  show(pane(r,(r.kind===5?sakon.article(r):r.kind===4?sakon.branch(r)+lab.article(r):r.kind===1?cardPage(r):r.kind===3?smallPage(r):guidePage(r))+originPanel(r)));
   if(!loaded)live().then(()=>{if(current()&&$('gAside'))$('gAside').innerHTML=related(r)});
  }
  function own(id){
+  if(byId(id)?.kind===5)return sakon.write(byId(id));
   const r=byId(id),ex=r.kind===0?plain(r.a+'\n'+r.b):r.kind===1?r.card.examples?.join('\n'):r.kind===4?r.sample+'\n'+r.pair+'\n'+r.near+'\n'+r.formal:r.desc;
   produce({id:'gram-'+id,back:'fitxa/'+id,title:r.title,tag:r.level+' · GRAMATIKA',task:'note',lead:r.task||'Erabili ikasitakoa egoera berri batean. Idatzi zeure adibidea eta azaldu zergatik aukeratu duzun egitura hori.',text:r.desc,model:ex||r.desc,checks:r.note||r.card?.contrast||'Bilatu zure adibidean arauari dagokion zatia. Alderatu ereduarekin.',criteria:['Egoera berria sortu dut','Egitura testuingurura egokitu dut','Esanahia eta forma egiaztatu ditut']});
  }
  function record(q,ok){
+  sakon.record(q,ok);
   if(!q.lesson||!ok)return;
   if(q.lesson.startsWith('argi-'))lab.record(q,ok);
   if(q.id.startsWith('alda.')){
@@ -322,7 +326,7 @@ function createHBGrammar(env){
  }
  const draw=()=>{state.limit=18;showList()};
  const actions={
-  ...lab.actions,
+  ...lab.actions,...sakon.actions,
   gLv:v=>{if(state.tab==='path'&&!state.q)state.lv=v;else state.searchLv=v==='all'?'':v;state.letter='';draw()},
   gAll:v=>{state.tab='az';state.searchLv=v;state.letter='';draw();$('gNav').scrollIntoView()},
   gTab:v=>{state.q='';state.tab=v;state.sub=0;state.letter='';state.searchLv='';$('finder').value='';draw()},
@@ -360,8 +364,8 @@ function createHBGrammar(env){
    quiz(qs,lv+' · Gramatika',{task:'grammar',return:'lib',continue:()=>own(qs[0].lesson)});
   },
   gRef:refDialog,gOrigin:origin,gResearch:research,
-  gSources:()=>popup('Iturriak eta irizpideak','<p><b>Ilari Zubiri eta Entzi Zubiri.</b> <i>Euskal Gramatika Osoa</i>. IkasBook, 3. argitalpena, 2012. Fitxetan § ikurrak atal zenbakia adierazten du. Orrialdeak liburuarenak dira.</p><p>HitzBirak sortu ditu ikasgaiak eta mailen araberako ibilbideak. Mailak ikasteko orientabideak dira. Ez dira azterketa bateko eduki ofizialen zerrenda.</p><p>Hizkera bat baino gehiago egokia denean, erreparatu testuinguruari. Eredu jakin bat gogoratzeko ariketetan, adibideko forma zehatza eskatzen da.</p><p>Sustraiko artikuluek erabilera, adibideak eta azalpen osagarriak biltzen dituzte. Zalantza arauemaileetarako, ikusi Euskaltzaindiaren indarreko arauak.</p><div class="rail">'+link('https://www.euskaltzaindia.eus/','Euskaltzaindia')+link('https://www.habe.euskadi.eus/helduen-euskalduntzearen-oinarrizko-curriculuma-heoc/webhabe00-edukiak/eu/','HABE · HEOC')+'</div>')
+  gSources:()=>popup('Iturriak eta irizpideak','<p><b>Ilari Zubiri eta Entzi Zubiri.</b> <i>Euskal Gramatika Osoa</i>. IkasBook, 3. argitalpena, 2012. Fitxetan § ikurrak atal zenbakia adierazten du. Orrialdeak liburuarenak dira.</p><p>Elkar, <i>Gramatika. Lan-koadernoa</i>, 13–16 (B2) eta 17–20 (C1). Erreferentziek gaia aurkitzen laguntzen dute. Lantegietako testuak eta ariketak HitzBirarenak dira.</p><p>HitzBirak sortu ditu ikasgaiak eta mailen araberako ibilbideak. Mailak ikasteko orientabideak dira. Ez dira azterketa bateko eduki ofizialen zerrenda.</p><p>Hizkera bat baino gehiago egokia denean, erreparatu testuinguruari. Eredu jakin bat gogoratzeko ariketetan, adibideko forma zehatza eskatzen da.</p><p>Sustraiko artikuluek erabilera, adibideak eta azalpen osagarriak biltzen dituzte. Zalantza arauemaileetarako, ikusi Euskaltzaindiaren indarreko arauak.</p><div class="rail">'+link('https://www.euskaltzaindia.eus/','Euskaltzaindia')+link('https://www.habe.euskadi.eus/helduen-euskalduntzearen-oinarrizko-curriculuma-heoc/webhabe00-edukiak/eu/','HABE · HEOC')+'</div>')
  };
  document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&$('finder')&&!e.target.matches('input,textarea,select')&&!document.querySelector('dialog[open]')){e.preventDefault();$('finder').focus()}});
- return {lib,page,lab,locate,actions,record,questions,variants,track,books,queue,own};
+ return {lib,page,lab,sakon,locate,actions,record,questions,variants,track,books,queue,own};
 }

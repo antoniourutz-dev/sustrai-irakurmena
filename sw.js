@@ -1,6 +1,7 @@
 /* SUSTRAI PWA service worker */
-const CACHE_VERSION = 'sustrai-pwa-v73-tail2';
+const CACHE_VERSION = 'sustrai-pwa-v74-batu1';
 const SHELL = [
+  '/batu/', '/batu/index.html', '/batu/style.css', '/batu/content.js', '/batu/engine.js', '/batu/app.js', '/batu/banks.json',
   '/ikasi/bat.css',
   '/baliabideak/',
   '/idazlanak/tailerra/',
@@ -188,7 +189,7 @@ self.addEventListener('fetch', (event) => {
   if (isApiRequest(url)) return;
 
   // Cross-origin: leave to browser.
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   // Navigations: network first, fallback to cache/home.
   if (isNavigation(request)) {
@@ -215,6 +216,7 @@ self.addEventListener('fetch', (event) => {
           if (url.pathname.startsWith('/idazlanak/tailerra/')) return caches.match('/idazlanak/tailerra/index.html');
           if (url.pathname.startsWith('/idazlanak/')) return caches.match('/idazlanak/index.html');
           if (url.pathname.startsWith('/ahozkoa/')) return caches.match('/ahozkoa/index.html');
+          if(url.pathname.startsWith('/batu/')) return caches.match('/batu/index.html');
           return caches.match('/index.html');
         })
     );

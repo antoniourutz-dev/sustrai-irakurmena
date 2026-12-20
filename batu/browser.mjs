@@ -1,0 +1,65 @@
+// Run against an ephemeral local server in a preview build only. No account or real learner data.
+import {createServer} from 'node:http';
+import fs from 'node:fs/promises';
+import {join,resolve,extname} from 'node:path';
+import {tmpdir} from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+const temp=await fs.mkdtemp(join(tmpdir(),'batu-test-'));
+execFileSync('npm',['install','--prefix',temp,'--ignore-scripts','--no-fund','--no-audit','--silent','@sparticuz/chromium@133.0.0','playwright-core@1.50.1'],{timeout:100000,stdio:'inherit'});
+const mod=createRequire(join(temp,'check.cjs'));
+const {chromium}=mod('playwright-core'),bin=mod('@sparticuz/chromium');
+const mime={'.html':'text/html;charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff'};
+const server=createServer(async (req,res)=>{
+ const rel=new URL(req.url,'http://localhost').pathname;
+ const path=join(resolve('dist'),rel.endsWith('/')?rel+'index.html':rel);
+ try{if(!path.startsWith(resolve('dist')+'/'))throw Error();const data=await fs.readFile(path);res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'});res.end(data)}catch{res.writeHead(404);res.end()}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({executablePath:await bin.executablePath(),args:bin.args,headless:true});
+try{
+ const ctx=await browser.newContext({serviceWorkers:'block'}),p=await ctx.newPage();
+ p.setDefaultTimeout(7500);
+ const errors=[];
+ p.on('pageerror',err=>errors.push(err.message));
+ p.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)errors.push(r.status()+' '+r.url().slice(origin.length))});
+ await p.route('**/*',route=>{
+   const url=route.request().url();
+   return url.startsWith(origin)||url.startsWith('https://cdn.jsdelivr.net/')||url.startsWith('https://awdajwrzxceqazmaorxc.supabase.co/rest/')?route.continue():route.abort();
+ });
+ const click=async(a,n=0)=>p.locator('[data-act="'+a+'"]').nth(n).click();
+ const at=async(r,selector)=>{await p.goto(origin+'/batu/#'+r,{waitUntil:'domcontentloaded'});await p.locator(selector).first().waitFor()};
+ const sized=async()=>{const info=await p.evaluate(()=>[location.hash,innerWidth,document.documentElement.scrollWidth]);assert(info[1]>=info[2]-1,info.join(' '))};
+ for(const w of [390,820,1440,350]){
+   await p.setViewportSize({width:w,height:w===1440?950:844});
+   await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
+   console.log('BATU_SCREEN',w,await p.locator('.hero').boundingBox());
+   for(const [h,s] of [['practice','.resource'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
+ }
+ await p.setViewportSize({width:390,height:844});
+ await at('home','.hero');
+ await click('levels');await click('level',0);await p.locator('.hero').waitFor();
+ await p.locator('.hero .primary').click();
+ await click('gloss');await click('word');await click('close');
+ await click('skip');await click('next');await click('branch');await click('pick');await click('next');
+ await p.locator('#draft').fill('Kaixo, Ane! Zurea da gutuna?');
+ await click('compare');await click('complete');await p.locator('.quote').waitFor();
+ await at('review','.answers');await click('pick');await click('next');
+ await at('talk','#draft');await p.locator('#draft').fill('Kafea');await click('compare');await p.locator('#reply .reply').waitFor();
+ await p.locator('#draft').fill('Ura');await click('compare');await click('complete');
+ await at('life','#sms');await click('life');await p.locator('#draft').waitFor();
+ await at('custom','#theme');await click('custom');await click('pick');await click('next');
+ await at('lab','#sys');await click('verb');await p.locator('#typed').fill('naiz');await p.locator('#fill button').click();
+ await at('lib','#finder');await p.locator('#finder').fill('nahiz eta');await p.locator('.sheet summary').first().click();await click('ruletry');await click('pick');await click('next');
+ await at('exam','#catalogDetails');await p.locator('#catalogDetails summary').click();await p.locator('#officialList:not(:empty)').waitFor();
+ await p.waitForFunction(()=>document.querySelector('#officialList')?.textContent!=='…',null,{timeout:10000}).catch(()=>{});
+ console.log('BATU_LEXIKOA guest public tasks',await p.locator('#officialList a').count());
+ await click('org',2);await click('examQuiz');for(let i=0;i<10;i++)await click('pick');await p.locator('.reviewline').first().waitFor();
+ await at('audio/0','#track');await at('notes','.stat');
+ assert((await p.locator('details').count())>=3);
+ await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
+ console.log('BATU_BIRA',await p.locator('#app').innerText().then(s=>s.slice(0,70)));
+ console.log('BATU_BROWSER',errors.length,errors.slice(0,8));assert.equal(errors.length,0);
+} finally {await browser.close();server.close()}

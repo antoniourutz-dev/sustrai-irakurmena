@@ -58,7 +58,14 @@ const g=createHBGrammar({B:b,D:d,bank,btn:()=>'',db:{lv:'C1'}});
  const sample=h.task(h.rows[4]);h.record(sample,false);
  assert.equal(h.series(h.rows)[0].id,sample.id);
  assert.equal(h.series(h.rows).length,5);
- console.log('BATU_HARIAK 534 original tasks, 130 groups and 8 book indexes and 8 two-turn cases OK');
+ assert.equal(h.rewrites.length,114);
+ assert.equal(new Set(h.rewrites.map(t=>t.prompt)).size,114);
+ for(const t of h.rewrites){
+   const q=h.task(t);check(q);assert(q.self&&q.rewrite&&q.why.includes(q.answer));
+   assert(t.why.length>25&&!t.prompt.includes(t.answer)&&t.prompt.length>22,t.ref);
+   assert(h.rows.some(s=>s.id+'b'===t.id&&t.group===s.group),t.id)
+ }
+ console.log('BATU_HARIAK 534 original tasks, 114 full rewrites, 130 groups, 8 book indexes and 8 two-turn cases OK');
 }
 
  assert.equal(s.rows.length,613);

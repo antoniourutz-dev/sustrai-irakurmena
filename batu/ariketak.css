@@ -37,3 +37,5 @@
 .h-case>div:first-child{min-width:0}.h-case .rail{flex:none}.h-case h2{color:#073f3c;font:620 26px/1.14 var(--serif);margin:7px 0}.h-case p{font-size:15px;line-height:1.55;margin:6px 0 12px;max-width:65ch}
 .h-case small{color:#863a1e;font-size:11px;font-weight:750;letter-spacing:.08em}.h-prep{display:flex;gap:4px 11px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}.h-ref{text-decoration:underline;text-underline-offset:3px;color:#0e614b;padding:6px 0}
 @media(max-width:850px){.h-case{display:block;padding:16px}.h-case .rail{margin-top:14px}}
+
+.h-switch{margin:0 0 18px;gap:8px;flex-wrap:wrap}.h-switch a{font-size:14px;min-height:44px;padding:10px 13px}.h-filter:not(:has([data-hari=type])){grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}

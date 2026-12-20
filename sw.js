@@ -1,5 +1,5 @@
 /* SUSTRAI PWA service worker */
-const CACHE_VERSION = 'sustrai-pwa-v72-tail1';
+const CACHE_VERSION = 'sustrai-pwa-v73-tail2';
 const SHELL = [
   '/ikasi/bat.css',
   '/baliabideak/',

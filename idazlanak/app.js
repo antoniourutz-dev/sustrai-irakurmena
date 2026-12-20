@@ -89,7 +89,7 @@ function selectTaskBySlug(slug){
   $('officialGuidance').open=guidance.length>0;
   $('officialGuidanceList').replaceChildren(...guidance.map(()=>{let li=document.createElement('li');return li}));
   refreshMarkedPrompt();
-  $('draft').disabled=false;$('twCopy').disabled=false;
+  $('draft').disabled=false;if($('twCopy'))$('twCopy').disabled=false;
   $('draft').value=loadDraft();
   $('timerToggle').disabled=false;
   $('clearDraft').disabled=false;
@@ -274,7 +274,7 @@ async function start(){await window.SustraiCloud.ready;
 start();
 
 // Copy explicitly into a separate draft, preserving the original timed task.
-$('twCopy').onclick=()=>{
+$('twCopy')?.addEventListener('click',()=>{
  if(!selected)return;
  if(mode==='simulation'&&!confirm('Simulaziotik irten eta kopia bat tailerrean ireki nahi duzu?'))return;
  const cloud=window.SustraiCloud;
@@ -288,4 +288,4 @@ $('twCopy').onclick=()=>{
    sessionStorage.setItem('hb-writing-'+id,JSON.stringify({user:cloud.user()?.id||'guest',data:{title,prompt,body,notes,min:selected.min_words,base:countWords(body)}}));
    saveDraft();location.assign('/idazlanak/tailerra/?kopia='+id);
  }catch{notify('Ezin izan da kopia egin. Kopiatu testua eta itsatsi tailerrean.');}
-};
+});

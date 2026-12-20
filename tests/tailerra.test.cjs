@@ -59,3 +59,18 @@ test('PWA caches both independent workspaces and the whole offline verb collecti
  const sw=read('sw.js');
  for(const f of ['baliabideak/laguntzaileak.json','baliabideak/trinkoak.json','baliabideak/app.js','baliabideak/formak.js','idazlanak/tailerra/document.js','idazlanak/tailerra/app.js','idazlanak/tailerra/bank.js','ikasi/bat.css'])assert.ok(sw.includes('/'+f));
 });
+test('Each page exposes the controls required by its controller',()=>{
+ for(const [path,script,controls] of [
+   ['idazlanak','app',['twCopy','draft','copyDraft','downloadDraft']],
+   ['idazlanak','review',['reviewDraft']],
+   ['admin','admin',['twRole','userActive']],
+   ['idazlanak/tailerra','app',['twView','twApp','twAccess','twTabs','twNotice']],
+   ['baliabideak','app',['vfTools','vfCount','vfDetail','vfBody','vfFilters','vfActions','vfQuery']]
+ ]){
+   const html=read(path+'/index.html'),js=read(path+'/'+script+'.js');
+   for(const id of controls){
+     assert.ok(html.includes('id="'+id+'"'),path+' missing '+id);
+     assert.ok(js.includes("$('"+id+"')"),path+' handler missing '+id);
+   }
+ }
+});

@@ -145,7 +145,7 @@ try{
  await sample.locator('[data-act=missionTrack]').click();await sample.locator('#missionPlayer iframe').waitFor();
  await sample.goto(origin+'/batu/#lib');await sample.locator('#finder').fill('proba');await sample.locator('#gPrivate button').first().click();await sample.locator('dialog[open]').waitFor();
  console.log('BATU_FIXTURE synthetic private mission, track and term lookup OK');
- await isolated.close();
+ // The single-process preview binary disposes both contexts together in browser.close() below.
  const audio=await audioChecks;console.log('BATU_MEDIA',audio.filter(x=>x===true).length,audio.filter(x=>x!==true));
  console.log('BATU_BIRA',await p.locator('#app').innerText().then(s=>s.slice(0,70)));
  console.log('BATU_BROWSER',errors.length,errors.slice(0,8));assert.equal(errors.length,0);
